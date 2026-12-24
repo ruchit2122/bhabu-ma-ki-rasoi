@@ -1,16 +1,26 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
+
+const store = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
+const accountUrl = process.env.SHOPIFY_ACCOUNT_URL;
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.shopify.com' }],
+  },
+  async redirects() {
+    return [
+      // Old Shopify theme URLs → headless URLs (keeps Google rankings).
+      { source: '/collections/:c/products/:p', destination: '/products/:p', permanent: true },
+      // ponytail: fallback for checkout links that land on this domain. The real fix is a
+      // checkout subdomain connected in Shopify (playbook §3, step 4); remove these once it's live.
+      ...(store
+        ? [
+            { source: '/cart/c/:path*', destination: `https://${store}/cart/c/:path*`, permanent: false },
+            { source: '/checkouts/:path*', destination: `https://${store}/checkouts/:path*`, permanent: false },
+          ]
+        : []),
+      ...(accountUrl ? [{ source: '/account', destination: accountUrl, permanent: false }] : []),
+    ];
   },
 };
 
