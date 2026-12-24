@@ -7,14 +7,19 @@ export function formatMoney({ amount, currencyCode }: Money) {
   }).format(Number(amount));
 }
 
-// Shopify menu links are absolute (https://store.myshopify.com/collections/x).
-// Turn the store's own links into local paths; leave external links alone.
-export function toLocalPath(url: string) {
+// Shopify menu links are absolute, on the store's primary domain
+// (https://bhabumaakirasoi.com/collections/x). Turn the store's own links into
+// local paths; leave external links alone. `shopHost` is shop.primaryDomain.host.
+export function toLocalPath(url: string, shopHost = '') {
   try {
     const u = new URL(url);
     const bare = (h: string) => h.replace(/^www\./, '');
-    const site = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).host : '';
-    const own = u.host.endsWith('.myshopify.com') || (site && bare(u.host) === bare(site));
+    const host = bare(u.host);
+    const site = process.env.NEXT_PUBLIC_SITE_URL ? bare(new URL(process.env.NEXT_PUBLIC_SITE_URL).host) : '';
+    const own =
+      host.endsWith('.myshopify.com') ||
+      host === bare(shopHost) ||
+      (!!site && (host === site || host.endsWith('.' + site)));
     return own ? u.pathname + u.search : url;
   } catch {
     return url;

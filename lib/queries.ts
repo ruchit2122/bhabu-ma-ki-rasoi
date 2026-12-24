@@ -73,6 +73,18 @@ export const SEARCH_QUERY = `
 export const MENU_QUERY = `
   query Menu($handle: String!) {
     menu(handle: $handle) { items { title url items { title url } } }
+    shop { primaryDomain { host } }
+  }`;
+
+export const HOME_QUERY = `
+  query Home {
+    products(first: 8, sortKey: BEST_SELLING) { nodes { ...ProductCard } }
+  } ${PRODUCT_CARD}`;
+
+// Which collections have products right now.
+export const STOCK_QUERY = `
+  query Stock {
+    collections(first: 50) { nodes { handle products(first: 1) { nodes { id } } } }
   }`;
 
 export const PAGE_QUERY = `

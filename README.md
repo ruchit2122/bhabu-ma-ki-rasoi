@@ -18,13 +18,15 @@ There is no database to run. Shopify stores all the data, and this website reads
 | [React 19](https://react.dev) | Builds the user interface |
 | [TypeScript](https://www.typescriptlang.org) | JavaScript with types, which catches mistakes early |
 | [Tailwind CSS 4](https://tailwindcss.com) | Styling |
+| [Lenis](https://lenis.dev) | Smooth scrolling on every page |
+| [GSAP](https://gsap.com) | Scroll animations on the home page |
 | [Shopify Storefront API](https://shopify.dev/docs/api/storefront) (GraphQL) | Gets products and collections, and manages the cart |
 | Shopify Checkout | Payment, tax and shipping (hosted by Shopify) |
 | Shopify Webhooks | Updates the site when a product changes in Shopify |
 | Meta Pixel + Conversions API *(optional)* | Facebook and Instagram ad tracking |
 | [Vercel](https://vercel.com) | Hosting (recommended) |
 
-No extra npm packages are needed. Shopify is called with plain `fetch`.
+Lenis and GSAP are the only extra npm packages. Shopify is called with plain `fetch`.
 
 ---
 
@@ -53,9 +55,27 @@ Customer ──▶ Website (Next.js on Vercel) ──▶ Shopify Storefront API
 - Search
 - Slide-out cart drawer (change quantity, remove items, checkout)
 - Shopify Pages (About, Contact…) and policies (Privacy, Refund, Shipping, Terms)
-- Menu managed from Shopify admin (no code changes needed)
+- Menu managed from Shopify admin (no code changes needed). On phones it opens as a brass spice box: each bowl is a category
+- Moving 3D icons on the home page (they stand still for visitors who ask their device for less motion)
+- A soft sound on click and a tiny tick on scroll, with a speaker button to turn them off
 - SEO: sitemap, robots.txt, product structured data, redirects from old Shopify URLs
 - Prices shown in Indian format (₹)
+
+---
+
+## Change things yourself
+
+| What | Where |
+|---|---|
+| Phone, email, WhatsApp, Instagram, Facebook, map, FSSAI number | `lib/site.ts` (one place, the whole site follows) |
+| Footer links | `HELP_LINKS` and `LEGAL_LINKS` in `app/layout.tsx` |
+| Categories (home page, footer and phone menu) | `lib/categories.ts`. A category without products hides itself |
+| Customer reviews | `REVIEWS` in `app/page.tsx`: copy a line and change it |
+| WhatsApp questions | `QUESTIONS` in `app/page.tsx` |
+| Sounds | Replace `tap.wav` or `scroll.wav` in `public/sounds/`. Volume: `LOUDNESS` in `components/Sound.tsx` |
+| Icons on the home page | `public/brand/icons/`: `.avif` is the moving one, `.webp` the same icon standing still. Keep the file names |
+| Top menu links | Shopify admin → Online Store → Navigation → `main-menu` |
+| Colours | The first lines of `app/globals.css` |
 
 ---
 
@@ -71,9 +91,11 @@ app/                    Website pages
   policies/[handle]/    Privacy, Refund, Shipping, Terms
   api/shopify/webhook/  Receives Shopify webhooks
   sitemap.ts, robots.ts SEO files
-components/             Navbar, CartDrawer, ProductCard, ProductForm, MetaPixel
+components/             Navbar, CartDrawer, ProductCard, ProductForm, Icon, Sound, HomeMotion, MetaPixel
 context/CartContext.tsx Cart state shared across the site
 lib/
+  site.ts               Phone, email, social links, FSSAI number
+  categories.ts         The shop's categories and their photos
   shopify.ts            The only file that calls Shopify
   queries.ts            All Shopify GraphQL queries
   cart.ts               Cart actions (create, add, update, remove)
