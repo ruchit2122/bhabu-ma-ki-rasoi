@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bhabu Ma ki Rasoi
 
-## Getting Started
+The online store for **Bhabu Ma ki Rasoi**.
 
-First, run the development server:
+This is a **headless Shopify** store:
+- **Shopify** handles the business side: products, prices, stock, cart, checkout, payments and orders.
+- **This website** (built with Next.js) is what customers see. It has its own design and loads fast.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+There is no database to run. Shopify stores all the data, and this website reads it.
+
+---
+
+## Technology used
+
+| Technology | What it does here |
+|---|---|
+| [Next.js 16](https://nextjs.org) (App Router) | The website framework: pages, routing, SEO, caching |
+| [React 19](https://react.dev) | Builds the user interface |
+| [TypeScript](https://www.typescriptlang.org) | JavaScript with types, which catches mistakes early |
+| [Tailwind CSS 4](https://tailwindcss.com) | Styling |
+| [Shopify Storefront API](https://shopify.dev/docs/api/storefront) (GraphQL) | Gets products and collections, and manages the cart |
+| Shopify Checkout | Payment, tax and shipping (hosted by Shopify) |
+| Shopify Webhooks | Updates the site when a product changes in Shopify |
+| Meta Pixel + Conversions API *(optional)* | Facebook and Instagram ad tracking |
+| [Vercel](https://vercel.com) | Hosting (recommended) |
+
+No extra npm packages are needed. Shopify is called with plain `fetch`.
+
+---
+
+## How it works
+
+```
+Customer ──▶ Website (Next.js on Vercel) ──▶ Shopify Storefront API
+                  │                               (products, cart)
+                  │ "Checkout" button
+                  ▼
+            Shopify Checkout ──▶ Order appears in Shopify Admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Browsing:** product and collection pages are built on the server and cached for 1 hour.
+2. **Product changes:** when you edit a product in Shopify, a webhook refreshes the site automatically.
+3. **Cart:** the cart is stored in Shopify. The browser only remembers the cart ID.
+4. **Checkout:** customers are sent to Shopify's secure checkout. This site never handles payment.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+- Home page with best-selling products
+- Product page: image gallery, size/variant picker, Add to cart, Buy now, "You may also like"
+- Collection pages with pagination (one page template for all collections)
+- Search
+- Slide-out cart drawer (change quantity, remove items, checkout)
+- Shopify Pages (About, Contact…) and policies (Privacy, Refund, Shipping, Terms)
+- Menu managed from Shopify admin (no code changes needed)
+- SEO: sitemap, robots.txt, product structured data, redirects from old Shopify URLs
+- Prices shown in Indian format (₹)
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Folder structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/                    Website pages
+  page.tsx              Home page
+  products/[handle]/    Product page
+  collections/[handle]/ Collection page
+  search/               Search page
+  pages/[handle]/       Shopify pages (About, Contact…)
+  policies/[handle]/    Privacy, Refund, Shipping, Terms
+  api/shopify/webhook/  Receives Shopify webhooks
+  sitemap.ts, robots.ts SEO files
+components/             Navbar, CartDrawer, ProductCard, ProductForm, MetaPixel
+context/CartContext.tsx Cart state shared across the site
+lib/
+  shopify.ts            The only file that calls Shopify
+  queries.ts            All Shopify GraphQL queries
+  cart.ts               Cart actions (create, add, update, remove)
+  utils.ts              Price formatting, menu links, Pixel events
+  meta.ts               Meta Conversions API (purchase tracking)
+types/index.ts          Data types (Product, Cart…)
+.env.example            List of all settings (copy to .env.local)
+```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Run it on your computer
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+You need: **Node.js 20+**
+
+```bash
+git clone https://github.com/ruchit2122/bhabu-ma-ki-rasoi.git
+cd bhabu-ma-ki-rasoi
+npm install
+cp .env.example .env.local      # then fill in your Shopify keys
+npm run dev                     # open http://localhost:3000
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the site locally |
+| `npm run build` | Build for production |
+| `npm start` | Run the production build |
+| `npm run lint` | Check the code for problems |
+
+---
+
+## Settings (`.env.local`)
+
+| Setting | Required | Where to get it |
+|---|---|---|
+| `NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN` | ✅ | Your `xxxx.myshopify.com` domain |
+| `NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN` | ✅ | Shopify → Sales channels → Headless → Storefront API → Public token |
+| `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` | ✅ | Same page → Private token (**keep secret**) |
+| `NEXT_PUBLIC_SITE_URL` | ✅ | `http://localhost:3000` locally, your real domain when live |
+| `NEXT_PUBLIC_LOCALE` | ✅ | `en-IN` (already set) |
+| `SHOPIFY_ACCOUNT_URL` | Optional | Shopify → Settings → Customer accounts |
+| `SHOPIFY_WEBHOOK_SECRET` | After deploy | Shopify → Settings → Notifications → Webhooks |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Optional | Meta Events Manager → your Pixel ID |
+| `META_CONVERSIONS_API_TOKEN` | Optional | Meta Events Manager → Settings → Conversions API |
+
+> Never commit `.env.local`. It holds secret keys and git already ignores it.
+
+---
+
+## Shopify setup checklist
+
+- [ ] Install the **Headless** sales channel and copy the tokens
+- [ ] Create a menu with the handle **`main-menu`** (Online Store → Navigation)
+- [ ] Create an automated collection with the handle **`all`** (condition: price > 0)
+- [ ] Fill in your policies (Settings → Policies)
+- [ ] After deploying, add webhooks to `https://yourdomain.com/api/shopify/webhook`
+
+---
+
+## Deploy
+
+1. Import this repo on [Vercel](https://vercel.com/new).
+2. Add the same settings from `.env.local` in Vercel → Settings → Environment Variables.
+3. Deploy, then connect your domain.
