@@ -43,7 +43,7 @@ export default function ProductForm({ product }: { product: Product }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-xl">{variant ? formatMoney(variant.price) : 'Unavailable'}</p>
+      <p className="text-2xl font-semibold text-rani">{variant ? formatMoney(variant.price) : 'Unavailable'}</p>
 
       {product.options
         .filter((opt) => opt.optionValues.length > 1)
@@ -60,8 +60,8 @@ export default function ProductForm({ product }: { product: Product }) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelected({ ...selected, [opt.name]: value })}
-                    className={`border px-4 py-2 text-sm ${active ? 'border-black' : 'border-gray-300'} ${
-                      v?.availableForSale ? '' : 'text-gray-400 line-through'
+                    className={`rounded-full border px-5 py-2 text-sm transition-colors ${active ? 'border-wine bg-wine text-ivory' : 'border-gold hover:border-wine'} ${
+                      v?.availableForSale ? '' : 'line-through opacity-60'
                     }`}
                   >
                     {value}
@@ -76,16 +76,16 @@ export default function ProductForm({ product }: { product: Product }) {
         <button
           onClick={() => variant && add(variant.id)}
           disabled={!canBuy || isLoading}
-          className="bg-black py-4 text-sm font-semibold tracking-widest text-white disabled:opacity-40"
+          className="btn bg-rani text-base text-ivory hover:bg-wine disabled:opacity-50"
         >
-          {canBuy ? (isLoading ? 'ADDING…' : 'ADD TO CART') : 'SOLD OUT'}
+          {canBuy ? (isLoading ? 'Adding…' : 'Add to cart') : 'Sold out'}
         </button>
         {canBuy && (
-          <button onClick={buyNow} disabled={buying} className="border border-black py-4 text-sm font-semibold tracking-widest disabled:opacity-40">
-            {buying ? 'REDIRECTING…' : 'BUY NOW'}
+          <button onClick={buyNow} disabled={buying} className="btn border border-wine text-base hover:bg-wine hover:text-ivory disabled:opacity-50">
+            {buying ? 'Opening checkout…' : 'Buy now'}
           </button>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
       </div>
     </div>
   );

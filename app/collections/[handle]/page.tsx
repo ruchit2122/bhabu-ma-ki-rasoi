@@ -36,15 +36,15 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10">
-      <h1 className="mb-2 text-3xl font-semibold">{collection.title}</h1>
-      {collection.description && <p className="mb-8 max-w-2xl text-gray-600">{collection.description}</p>}
+      <h1 className="mb-6 text-4xl sm:text-5xl">{collection.title}</h1>
+      {collection.description && <p className="mb-8 max-w-2xl text-wine/80">{collection.description}</p>}
 
-      {nodes.length ? <ProductGrid products={nodes} /> : <p className="py-20 text-center text-gray-500">No products yet.</p>}
+      {nodes.length ? <ProductGrid products={nodes} /> : <p className="py-20 text-center text-wine/75">No products yet.</p>}
 
       {/* ponytail: forward-only cursor pagination; browser Back goes to the previous page */}
       {pageInfo.hasNextPage && pageInfo.endCursor && (
         <div className="mt-10 text-center">
-          <Link href={`/collections/${handle}?after=${encodeURIComponent(pageInfo.endCursor)}`} className="border border-black px-6 py-3 text-sm">
+          <Link href={`/collections/${handle}?after=${encodeURIComponent(pageInfo.endCursor)}`} className="btn border border-wine hover:bg-wine hover:text-ivory">
             Next page →
           </Link>
         </div>

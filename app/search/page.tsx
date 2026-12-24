@@ -22,12 +22,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           defaultValue={query}
           placeholder="Search products…"
           aria-label="Search products"
-          className="w-full rounded-full border px-5 py-3 text-sm focus:border-black focus:outline-none"
+          className="w-full rounded-full border border-gold px-5 py-3 focus:border-rani focus:outline-2 focus:outline-rani"
         />
       </form>
       {query && (
-        <p className="mb-6 text-sm text-gray-600">
-          {products.length ? `${products.length} results for “${query}”` : `No results for “${query}”`}
+        <p className="mb-6 text-sm text-wine/75">
+          {products.length ? `${products.length} result${products.length === 1 ? '' : 's'} for “${query}”` : `No results for “${query}”`}
         </p>
       )}
       <ProductGrid products={products} />

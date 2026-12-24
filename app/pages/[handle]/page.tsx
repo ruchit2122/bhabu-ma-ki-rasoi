@@ -9,7 +9,7 @@ export default async function ShopifyPage({ params }: { params: Promise<{ handle
   if (!page) notFound();
   return (
     <main className="rte mx-auto max-w-3xl px-4 py-12">
-      <h1 className="mb-6 text-3xl font-semibold">{page.title}</h1>
+      <h1 className="mb-6 text-4xl sm:text-5xl">{page.title}</h1>
       <div dangerouslySetInnerHTML={{ __html: page.body }} />
     </main>
   );

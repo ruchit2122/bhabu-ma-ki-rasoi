@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.shopify.com' }],
   },
+  // Tailwind's loader for Turbopack. create-next-app adds this; without it no CSS utility works.
+  turbopack: {
+    rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } },
+  },
   async redirects() {
     return [
       // Old Shopify theme URLs → headless URLs (keeps Google rankings).
