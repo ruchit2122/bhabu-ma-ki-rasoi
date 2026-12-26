@@ -5,11 +5,13 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { shopifyFetch } from '@/lib/shopify';
 import { CATALOG_QUERY, PRODUCT_QUERY } from '@/lib/queries';
+import { getDetails } from '@/lib/product-details';
 import { REVIEWS } from '@/lib/reviews';
 import { whatsapp } from '@/lib/site';
 import { Heading, MovingIcon } from '@/components/Brand';
 import Gallery from '@/components/Gallery';
 import Icon from '@/components/Icon';
+import ProductDetails from '@/components/ProductDetails';
 import ProductForm from '@/components/ProductForm';
 import { ShopGrid } from '@/components/ShopCard';
 import type { Product, ShopCard } from '@/types';
@@ -21,6 +23,12 @@ const FACTS = [
   { icon: truck, moving: '/brand/icons/truck.avif', label: 'Free delivery in India' },
   { icon: fssaiLogo, label: 'FSSAI certified' },
   { icon: fresh, moving: '/brand/icons/fresh.avif', label: 'Freshly made' },
+];
+
+// Questions that are the same for every product.
+const ORDER_FAQ = [
+  ['How do I pay?', 'You pay online on our secure Shopify checkout page. It shows you every way to pay before you confirm.'],
+  ['Can I cancel my order?', 'Yes. Before we send it, you can cancel and get all your money back.'],
 ];
 
 type Props = { params: Promise<{ handle: string }> };
@@ -38,6 +46,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: product.seo.description || product.description.slice(0, 160),
     openGraph: { images: product.featuredImage ? [product.featuredImage.url] : [] },
   };
+}
+
+function Question({ q, a, open }: { q: string; a: React.ReactNode; open?: boolean }) {
+  return (
+    <details open={open} className="group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold hover:text-rani">
+        {q}
+        <Icon name="arrow" className="size-4 rotate-90 text-rani transition-transform group-open:-rotate-90" />
+      </summary>
+      <div className="rte pb-1 text-sm leading-relaxed text-wine/85">{a}</div>
+    </details>
+  );
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -65,6 +85,7 @@ export default async function ProductPage({ params }: Props) {
   };
 
   const [name, ...details] = product.title.split(' | '); // same split as ProductCard
+  const more = getDetails(handle);
 
   return (
     <main>
@@ -83,6 +104,11 @@ export default async function ProductPage({ params }: Props) {
           </nav>
           <h1 className="text-[2rem] leading-tight sm:text-5xl">{name}</h1>
           {details.length > 0 && <p className="mt-2 text-sm text-wine/80 sm:text-base">{details.join(' · ')}</p>}
+          {more && (
+            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm font-medium">
+              {more.points.map((p) => <li key={p} className="flex gap-1.5"><Icon name="check" className="mt-0.5 size-4 text-rani" />{p}</li>)}
+            </ul>
+          )}
           <div className="zari my-5 w-45 text-gold" />
 
           <ProductForm key={product.id} product={product} partner={others[0]} />
@@ -102,19 +128,12 @@ export default async function ProductPage({ params }: Props) {
               { q: `About ${name}`, open: true, a: <div className="rte [&_h3]:m-0 [&_h3]:text-[1em] [&_h3]:font-normal [&_h3]:tracking-normal [&_h3]:text-wrap" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} /> },
               { q: 'When will I get it?', a: <p>We send your order in 1–2 working days, and it arrives within 7 days. Delivery is free. <Link href="/pages/shipping">Shipping details</Link></p> },
               { q: 'What if the box is damaged or wrong?', a: <p>Tell us within 2 days after you get it, and we replace it or take it back. Please keep it unused, in its box, with the invoice. <Link href="/pages/refund-cancellations">Return rules</Link></p> },
-              { q: 'Do you have another question?', a: <p><a href={whatsapp(`Hi! I have a question about ${name}.`)} target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a></p> },
-            ].map((f) => (
-              <details key={f.q} open={f.open} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold hover:text-rani">
-                  {f.q}
-                  <Icon name="arrow" className="size-4 rotate-90 text-rani transition-transform group-open:-rotate-90" />
-                </summary>
-                <div className="rte pb-1 text-sm leading-relaxed text-wine/85">{f.a}</div>
-              </details>
-            ))}
+            ].map((f) => <Question key={f.q} {...f} />)}
           </div>
         </div>
       </div>
+
+      {more && <ProductDetails name={name} details={more} />}
 
       <section className="mx-auto max-w-7xl px-4 pb-14 md:pb-20">
         <Heading note="Real comments from Instagram">Loved by our customers</Heading>
@@ -131,6 +150,22 @@ export default async function ProductPage({ params }: Props) {
             </li>
           ))}
         </ul>
+        <p className="mt-6 text-center text-sm">
+          Did you try it?{' '}
+          <a href={whatsapp(`Hi! I bought ${name}. My review: `)} target="_blank" rel="noopener noreferrer" className="font-semibold text-rani underline underline-offset-4">Send us your review</a>
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 pb-14 md:pb-20">
+        <Heading note="Quick answers">Before you buy</Heading>
+        <div className="divide-y divide-gold border-y border-gold">
+          {[...(more?.faq ?? []), ...ORDER_FAQ].map(([q, a]) => <Question key={q} q={q} a={<p>{a}</p>} />)}
+        </div>
+        <p className="mt-8 text-center">
+          <a href={whatsapp(`Hi! I have a question about ${name}.`)} target="_blank" rel="noopener noreferrer" className="btn border border-wine hover:bg-wine hover:text-ivory">
+            <Icon name="whatsapp" /> Ask us on WhatsApp
+          </a>
+        </p>
       </section>
 
       {/* The first other product is already offered under "Try both". */}

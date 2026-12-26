@@ -50,7 +50,7 @@ Customer ──▶ Website (Next.js on Vercel) ──▶ Shopify Storefront API
 ## Features
 
 - Home page with best-selling products
-- Product page: swipe gallery, size cards with price per 100 g, delivery date, Add to cart, Buy now, "Try both", buy bar on phones
+- Product page: swipe gallery, size cards with price per 100 g, delivery date, Add to cart, Buy now, "Try both", buy bar on phones, size popup on Add to cart, offers, ingredients, nutrition, facts and questions
 - Collection pages (one template for all): category banner, quick category links, product cards with size choice and Add to cart
 - Search
 - Slide-out cart drawer: progress bar, "take the bigger pack" and "add another taste" offers, savings, checkout
@@ -70,6 +70,7 @@ Customer ──▶ Website (Next.js on Vercel) ──▶ Shopify Storefront API
 | Phone, email, WhatsApp, Instagram, Facebook, map, FSSAI number | `lib/site.ts` (one place, the whole site follows) |
 | Footer links | `HELP_LINKS` and `LEGAL_LINKS` in `app/layout.tsx` |
 | Categories (home page, footer and phone menu) | `lib/categories.ts`. A category without products hides itself |
+| Product page facts (ingredients, shelf life, questions) | `lib/product-details.ts`: copy a block for a new product |
 | Customer reviews | `REVIEWS` in `lib/reviews.ts`: copy a line and change it |
 | WhatsApp questions | `QUESTIONS` in `app/page.tsx` |
 | Sounds | Replace `tap.wav` or `scroll.wav` in `public/sounds/`. Volume: `LOUDNESS` in `components/Sound.tsx` |

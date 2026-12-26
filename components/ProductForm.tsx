@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
+import Icon from '@/components/Icon';
 import { useCart } from '@/context/CartContext';
 import { createCart } from '@/lib/cart';
 import { betterPack, grams } from '@/lib/packs';
 import { formatMoney, track } from '@/lib/utils';
-import type { Product, ShopCard } from '@/types';
+import type { Product, ShopCard, Variant } from '@/types';
 
 // The Shipping page in Shopify promises delivery within 7 days: change both together.
 const DELIVERY_DAYS = 7;
@@ -18,21 +19,29 @@ const deliveryDate = () =>
 
 /** Sizes, price and buttons. `partner` is the other product offered under "Try both". */
 export default function ProductForm({ product, partner }: { product: Product; partner?: ShopCard }) {
-  const { add, isLoading, error } = useCart();
+  const { add, isLoading, isOpen, error } = useCart();
   const variants = product.variants.nodes;
   const initial = variants.find((v) => v.availableForSale) ?? variants[0];
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(initial?.selectedOptions.map((o) => [o.name, o.value]) ?? []),
   );
+  const [picked, setPicked] = useState(false); // the visitor chose a size, so "Add to cart" need not ask
   const [buying, setBuying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [bar, setBar] = useState<Element | null>(null);
   const buttons = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
   const arrives = useSyncExternalStore(never, deliveryDate, () => ''); // the visitor's day, not the day the page was built
 
   const matches = (opts: Record<string, string>) =>
     variants.find((v) => v.selectedOptions.every((o) => opts[o.name] === o.value));
   const variant = matches(selected);
+  const choose = (v: Variant) => setSelected(Object.fromEntries(v.selectedOptions.map((o) => [o.name, o.value])));
+
+  // The size question closes when the cart opens. If adding fails it stays open and shows the error.
+  useEffect(() => {
+    if (isOpen) sheet.current?.close();
+  }, [isOpen]);
 
   useEffect(() => {
     track('ViewContent', {
@@ -50,6 +59,12 @@ export default function ProductForm({ product, partner }: { product: Product; pa
     seen.observe(buttons.current);
     return () => seen.disconnect();
   }, []);
+
+  function addToCart() {
+    if (!variant) return;
+    if (variants.length > 1 && !picked) sheet.current?.showModal();
+    else add(variant.id);
+  }
 
   async function buyNow() {
     if (!variant) return;
@@ -69,6 +84,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
   const saving = variant?.compareAtPrice ? Number(variant.compareAtPrice.amount) - Number(variant.price.amount) : 0;
   const percent = variant?.compareAtPrice ? Math.round((saving / Number(variant.compareAtPrice.amount)) * 100) : 0;
   const partnerPack = partner?.variants.nodes.find((v) => v.availableForSale);
+  const bigPack = variants.map((v) => betterPack(variants, v.id)).find(Boolean);
   const addLabel = !canBuy ? 'Sold out' : isLoading ? 'Adding…' : 'Add to cart';
 
   return (
@@ -104,7 +120,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
                       key={value}
                       className={`relative flex cursor-pointer flex-col rounded-2xl border border-gold px-3 pb-3.5 pt-4 text-center transition-colors hover:border-wine has-checked:border-wine has-checked:bg-wine has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-rani ${v?.availableForSale ? '' : 'opacity-60'}`}
                     >
-                      <input type="radio" name={opt.name} checked={selected[opt.name] === value} onChange={() => setSelected({ ...selected, [opt.name]: value })} className="sr-only" />
+                      <input type="radio" name={opt.name} checked={selected[opt.name] === value} onChange={() => { setSelected({ ...selected, [opt.name]: value }); setPicked(true); }} className="sr-only" />
                       {best && <span className="absolute inset-x-0 -top-2.5 mx-auto w-fit rounded-full bg-marigold px-2.5 py-0.5 text-xs font-semibold text-wine-deep">Best value</span>}
                       <span className="font-semibold">{size}</span>
                       <span className="text-xs">{note ?? (weight ? 'One box' : '')}</span>
@@ -125,7 +141,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
       )}
 
       <div ref={buttons} className="mt-3 grid gap-3 sm:grid-cols-2">
-        <button onClick={() => variant && add(variant.id)} disabled={!canBuy || isLoading} className="btn bg-rani text-base text-ivory hover:bg-wine disabled:opacity-50">
+        <button onClick={addToCart} disabled={!canBuy || isLoading} className="btn bg-rani text-base text-ivory hover:bg-wine disabled:opacity-50">
           {addLabel}
         </button>
         {canBuy && (
@@ -135,6 +151,33 @@ export default function ProductForm({ product, partner }: { product: Product; pa
         )}
       </div>
       {(error || failed) && <p role="alert" className="mt-2 text-sm text-red-700">{error || 'Checkout did not open. Please try again.'}</p>}
+
+      {/* Only offers that are really in Shopify. Prices and savings are worked out from the sizes. */}
+      {canBuy && (
+        <section aria-labelledby="offers" className="mt-7">
+          <h2 id="offers" className="text-lg">Offers for you</h2>
+          <ul className="mt-3 divide-y divide-gold/60 rounded-2xl border border-dashed border-rani px-4 text-sm">
+            {bigPack && (
+              <li className="flex items-center gap-3 py-3">
+                <Icon name="tag" className="size-5 text-rani" />
+                <p className="min-w-0 flex-1 leading-snug">
+                  <b className="font-semibold">Save {money(bigPack.saving)} more on {bigPack.pack.title.split(' (')[0]}</b>
+                  <span className="block text-xs text-wine/80">Cheaper than {bigPack.times} single boxes</span>
+                </p>
+                {bigPack.pack.id === variant.id ? (
+                  <span className="flex items-center gap-1 py-2 text-xs font-semibold text-rani"><Icon name="check" className="size-4" /> Chosen</span>
+                ) : (
+                  <button onClick={() => { choose(variants.find((v) => v.id === bigPack.pack.id)!); setPicked(true); }} className="rounded-full bg-rani px-4 py-2 text-xs font-semibold text-ivory transition-colors hover:bg-wine">Choose</button>
+                )}
+              </li>
+            )}
+            <li className="flex items-center gap-3 py-3">
+              <Icon name="tag" className="size-5 text-rani" />
+              <p className="leading-snug"><b className="font-semibold">Free delivery on every order</b><span className="block text-xs text-wine/80">Anywhere in India, no minimum</span></p>
+            </li>
+          </ul>
+        </section>
+      )}
 
       {canBuy && partner && partnerPack && (
         <section aria-labelledby="try-both" className="mt-7 rounded-2xl border border-gold p-4 sm:p-5">
@@ -157,6 +200,57 @@ export default function ProductForm({ product, partner }: { product: Product; pa
         </section>
       )}
 
+      {variants.length > 1 && (
+        <dialog
+          ref={sheet}
+          aria-labelledby="sheet-title"
+          onClick={(e) => e.target === e.currentTarget && sheet.current?.close()}
+          className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none translate-y-full rounded-t-3xl bg-ivory text-wine shadow-2xl transition-[translate,display,overlay] transition-discrete duration-300 backdrop:bg-wine-deep/65 open:translate-y-0 starting:open:translate-y-full motion-reduce:transition-none sm:mx-auto sm:mb-6 sm:max-w-md sm:rounded-3xl"
+        >
+          <div data-lenis-prevent className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2.5">
+            <span aria-hidden="true" className="mx-auto block h-1 w-10 rounded-full bg-gold sm:invisible" />
+            <div className="flex items-center justify-between">
+              <h2 id="sheet-title" className="text-xl">Choose your size</h2>
+              <button onClick={() => sheet.current?.close()} aria-label="Close" className="-mr-3 flex size-11 items-center justify-center transition-colors hover:text-rani"><Icon name="close" className="size-6" /></button>
+            </div>
+            <div className="mt-1 flex items-center gap-4">
+              {product.gallery.nodes[0] && <Image src={product.gallery.nodes[0].url} alt="" width={72} height={72} className="size-18 rounded-xl object-cover" />}
+              <p className="min-w-0 font-semibold leading-snug">
+                {product.title.split(' | ')[0]}
+                <span className="block text-sm font-normal text-wine/80">Free delivery in India</span>
+              </p>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {variants.map((v) => {
+                const [size, note] = v.title.split(/ \(|\)/);
+                const old = Number(v.compareAtPrice?.amount ?? 0);
+                return (
+                  <li key={v.id}>
+                    <button
+                      onClick={() => { choose(v); add(v.id); }}
+                      disabled={!v.availableForSale || isLoading}
+                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors hover:border-wine hover:bg-cream disabled:opacity-60 ${v.id === bigPack?.pack.id ? 'border-rani' : 'border-gold'}`}
+                    >
+                      <span>
+                        <b className="font-semibold">{size}</b>
+                        <span className="block text-xs text-wine/80">{note ?? 'One box'}</span>
+                        {v.id === bigPack?.pack.id && <span className="mt-1.5 inline-block rounded-full bg-marigold px-2.5 py-0.5 text-xs font-semibold text-wine-deep">Best value, {money(bigPack.saving)} less</span>}
+                      </span>
+                      <span className="text-right">
+                        <b className="text-lg font-semibold text-rani">{v.availableForSale ? formatMoney(v.price) : 'Sold out'}</b>
+                        {old > Number(v.price.amount) && <s className="block text-xs text-wine/75">{formatMoney(v.compareAtPrice!)}</s>}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <p role="status" className="mt-4 text-center text-sm text-wine/80">{isLoading ? 'Adding…' : 'Tap a size to add it to your cart.'}</p>
+            {error && <p role="alert" className="mt-2 text-center text-sm text-red-700">{error}</p>}
+          </div>
+        </dialog>
+      )}
+
       {bar &&
         createPortal(
           <div className="flex items-center justify-between gap-4 border-t border-gold bg-ivory px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgb(46_5_24/0.35)] md:hidden">
@@ -164,7 +258,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
               <span className="text-lg font-semibold text-rani">{variant && formatMoney(variant.price)}</span>
               <span className="block truncate text-xs">{variant?.title.split(' (')[0]} · Free delivery</span>
             </p>
-            <button onClick={() => variant && add(variant.id)} disabled={!canBuy || isLoading} className="btn shrink-0 bg-rani px-6 py-3.5 text-ivory disabled:opacity-50">
+            <button onClick={addToCart} disabled={!canBuy || isLoading} className="btn shrink-0 bg-rani px-6 py-3.5 text-ivory disabled:opacity-50">
               {addLabel}
             </button>
           </div>,
