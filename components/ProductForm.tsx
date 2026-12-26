@@ -186,10 +186,10 @@ export default function ProductForm({ product, partner }: { product: Product; pa
       {canBuy && partner && partnerPack && (
         <section aria-labelledby="try-both" className="mt-7 rounded-2xl border border-gold p-4 sm:p-5">
           <h2 id="try-both" className="text-lg">Try both tastes</h2>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="mt-3 flex items-start gap-3">
             {[{ title: product.title, photo: product.gallery.nodes[0], url: '' }, { title: partner.title, photo: partner.images.nodes[0], url: `/products/${partner.handle}` }].map((p, i) => (
               <div key={p.title} className="contents">
-                {i > 0 && <span aria-hidden="true" className="text-2xl text-rani">+</span>}
+                {i > 0 && <span aria-hidden="true" className="self-center text-2xl text-rani">+</span>}
                 <div className="min-w-0 flex-1 text-center text-sm font-medium leading-tight">
                   {p.photo && <Image src={p.photo.url} alt="" width={200} height={200} className="mb-2 aspect-5/3 w-full rounded-xl object-cover object-bottom" />}
                   {p.url ? <Link href={p.url} className="underline decoration-gold underline-offset-4 hover:text-rani">{p.title.split(' | ')[0]}</Link> : p.title.split(' | ')[0]}

@@ -97,12 +97,12 @@ export default async function ProductPage({ params }: Props) {
         </div>
 
         <div className="min-w-0">
-          <h1 className="text-[2rem] leading-tight sm:text-5xl">{name}</h1>
+          <h1 className="text-[2rem] leading-tight sm:text-4xl lg:text-5xl">{name}</h1>
           {more && (
-            <ul className="mt-5 grid grid-cols-4 gap-2 text-center text-xs font-semibold leading-tight sm:text-sm">
+            <ul className="mt-5 grid grid-cols-4 gap-2 text-center text-xs font-semibold leading-tight lg:text-sm">
               {more.points.map((p) => (
                 <li key={p.label} className="flex flex-col items-center gap-2">
-                  <Image src={p.icon} alt="" sizes="72px" className="size-14 sm:size-18" />
+                  <Image src={p.icon} alt="" sizes="72px" className="size-14 lg:size-16" />
                   <span className="text-balance">{p.label}</span>
                 </li>
               ))}
