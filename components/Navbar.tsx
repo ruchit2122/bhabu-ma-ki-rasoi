@@ -55,6 +55,7 @@ export default function Navbar({ menu, categories, showAccount }: Props) {
   // The Shopify menu, without the links that already have a bowl, plus the pages every visitor looks for.
   const links = [
     ...menu.flatMap((item) => [item, ...(item.items ?? [])]),
+    { title: 'Bulk orders', url: '/bulk-orders' },
     { title: 'Our story', url: '/pages/about-us' },
     { title: 'Search', url: '/search' },
     { title: 'Contact us', url: '/pages/contact' },
@@ -83,6 +84,7 @@ export default function Navbar({ menu, categories, showAccount }: Props) {
                 )}
               </div>
             ))}
+            <Link href="/bulk-orders" className="transition-colors hover:text-gold max-lg:hidden">Bulk Orders</Link>
           </nav>
         </div>
 

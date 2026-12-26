@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { products, collections } = await shopifyFetch<{ products: { nodes: Entry[] }; collections: { nodes: Entry[] } }>(SITEMAP_QUERY);
   return [
     { url: site },
+    { url: `${site}/bulk-orders` },
     ...collections.nodes.map((c) => ({ url: `${site}/collections/${c.handle}`, lastModified: c.updatedAt })),
     ...products.nodes.map((p) => ({ url: `${site}/products/${p.handle}`, lastModified: p.updatedAt })),
   ];

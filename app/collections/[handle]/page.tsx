@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { shopifyFetch } from '@/lib/shopify';
 import { COLLECTION_QUERY } from '@/lib/queries';
 import { CATEGORIES, getCategories } from '@/lib/categories';
-import { Arch, ArchShape, Banner, Heading, MovingIcon, NotOnline } from '@/components/Brand';
+import { Arch, ArchShape, Banner, Heading, MovingIcon } from '@/components/Brand';
 import { ShopGrid } from '@/components/ShopCard';
 import type { Collection, ShopCard } from '@/types';
 import shopWide from '@/public/brand/banners/shop.jpg';
@@ -78,7 +78,6 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             {breadcrumb}
             <h1 className="text-[2rem] leading-[1.08] lg:text-5xl xl:text-6xl">{title}</h1>
             {text && <p className="mt-3 text-sm leading-relaxed text-ivory/85 max-lg:hidden">{text}</p>}
-            <NotOnline />
           </Banner>
         </section>
       ) : (
