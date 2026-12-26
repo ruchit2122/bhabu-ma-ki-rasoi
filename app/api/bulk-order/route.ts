@@ -4,7 +4,7 @@ import { BUSINESS_TYPES, QUANTITIES, TIMELINES } from '@/lib/bulk';
 // ponytail: only a hidden field stops robots; add a rate limit if junk rows appear in the sheet.
 
 /** Field name → longest answer. The names are the ones to map to the columns in Pabbly. */
-const FIELDS = { name: 120, phone: 16, email: 120, business: 120, type: 60, city: 120, products: 200, quantity: 60, timeline: 60, message: 600 };
+const FIELDS = { name: 120, phone: 16, email: 120, business: 120, type: 60, city: 120, products: 200, quantity: 60, timeline: 60, logo: 120, message: 600 };
 
 export async function POST(req: Request) {
   const body: unknown = await req.json().catch(() => null);
