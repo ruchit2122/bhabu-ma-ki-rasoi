@@ -8,17 +8,20 @@ import wheel from '@/public/brand/delivery/wheel.webp';
 const WHEELS = [{ x: 19.55, y: 99.36 }, { x: 81.45, y: 99.36 }];
 const WHEEL_SIZE = 15.5;
 
-/** Drawn truck driving to a house. All sizes are in cqw (% of the width), so it looks the same on every screen. */
+/**
+ * Drawn truck driving to a house. The road is as wide as the column. Everything on it is measured in --u:
+ * 1% of the width on phones, a fixed small size on computers. The movement is in globals.css (drive, roll).
+ */
 export default function DeliveryDoodle() {
   return (
-    <div aria-hidden="true" className="@container mt-2 w-full max-w-md">
-      <div className="relative h-[26.5cqw] overflow-hidden">
-        <Image src={tree} alt="" sizes="60px" className="absolute bottom-[2cqw] left-[9cqw] w-[11cqw]" />
-        <Image src={tree} alt="" sizes="60px" className="absolute bottom-[2cqw] left-[23cqw] w-[8.5cqw]" />
-        <Image src={house} alt="" sizes="170px" className="absolute bottom-[2cqw] right-0 w-[36cqw] origin-bottom motion-safe:animate-welcome" />
-        <span className="absolute inset-x-0 bottom-[1.6cqw] h-[0.55cqw] rounded-full bg-wine" />
+    <div aria-hidden="true" className="@container mt-2">
+      <div className="relative h-[calc(26.5*var(--u))] overflow-hidden [--turn:1655deg] [--u:min(1cqw,3.6px)] md:[--turn:5000deg] md:[--u:2.3px]">
+        <Image src={tree} alt="" sizes="60px" className="absolute bottom-[calc(2*var(--u))] left-[9cqw] w-[calc(11*var(--u))]" />
+        <Image src={tree} alt="" sizes="60px" className="absolute bottom-[calc(2*var(--u))] left-[23cqw] w-[calc(8.5*var(--u))]" />
+        <Image src={house} alt="" sizes="170px" className="absolute bottom-[calc(2*var(--u))] right-0 w-[calc(36*var(--u))] origin-bottom motion-safe:animate-welcome" />
+        <span className="absolute inset-x-0 bottom-[calc(1.6*var(--u))] h-[2px] rounded-full bg-wine" />
 
-        <div className="absolute bottom-[4.1cqw] left-0 w-[29cqw] motion-reduce:translate-x-[34cqw] motion-safe:animate-drive">
+        <div className="absolute bottom-[calc(4.1*var(--u))] left-0 w-[calc(29*var(--u))] motion-reduce:translate-x-[calc(100cqw-66*var(--u))] motion-safe:animate-drive">
           <Image src={truck} alt="" sizes="140px" className="w-full motion-safe:animate-jolt" />
           {WHEELS.map((w) => (
             <span key={w.x} className="absolute aspect-square -translate-1/2" style={{ left: `${w.x}%`, top: `${w.y}%`, width: `${WHEEL_SIZE}%` }}>

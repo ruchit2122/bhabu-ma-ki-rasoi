@@ -40,7 +40,7 @@ export default function Gallery({ photos, name }: { photos: Photo[]; name: strin
       {photos.length > 1 && (
         <div className="mt-3 flex gap-2.5 overflow-x-auto p-1 [scrollbar-width:none]">
           {photos.map((p, i) => (
-            <button key={p.url} onClick={() => show(i)} aria-label={`Photo ${i + 1}`} aria-current={i === now} className="relative size-16 shrink-0 overflow-hidden rounded-xl outline-2 outline-offset-1 outline-transparent transition-colors hover:outline-gold aria-[current=true]:outline-rani lg:size-20">
+            <button key={p.url} onClick={() => show(i)} aria-label={`Photo ${i + 1}`} aria-current={i === now} className="relative size-16 shrink-0 overflow-hidden rounded-xl outline-2 outline-offset-1 outline-transparent transition-colors hover:outline-gold aria-[current=true]:outline-rani lg:size-18">
               <Image src={p.url} alt="" fill sizes="80px" className="object-cover" />
             </button>
           ))}

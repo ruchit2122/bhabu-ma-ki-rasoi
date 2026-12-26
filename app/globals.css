@@ -52,16 +52,16 @@
 /* Delivery truck on product pages: it drives in, brakes at the house, the house gives a little hop, and it fades out.
    `drive` and `roll` share their timing, so the wheels slow down and stop together with the truck. */
 @keyframes drive {
-  from { transform: translateX(-31cqw); opacity: 1; animation-timing-function: cubic-bezier(0.3, 0.2, 0.3, 1); }
-  62%, 90% { transform: translateX(34cqw); opacity: 1; }
-  96%, to { transform: translateX(34cqw); opacity: 0; }
+  from { transform: translateX(calc(-31 * var(--u))); opacity: 1; animation-timing-function: cubic-bezier(0.3, 0.2, 0.3, 1); }
+  62%, 90% { transform: translateX(calc(100cqw - 66 * var(--u))); opacity: 1; }
+  96%, to { transform: translateX(calc(100cqw - 66 * var(--u))); opacity: 0; }
 }
 @keyframes roll {
   from { transform: none; animation-timing-function: cubic-bezier(0.3, 0.2, 0.3, 1); }
-  62%, to { transform: rotate(1655deg); }
+  62%, to { transform: rotate(var(--turn)); }
 }
-@keyframes jolt { to { transform: translateY(-0.25cqw); } }
-@keyframes welcome { 0%, 60%, 78%, to { transform: none; } 65% { transform: scale(1.03, 0.96); } 70% { transform: translateY(-1cqw) scale(0.99, 1.02); } }
+@keyframes jolt { to { transform: translateY(calc(-0.25 * var(--u))); } }
+@keyframes welcome { 0%, 60%, 78%, to { transform: none; } 65% { transform: scale(1.03, 0.96); } 70% { transform: translateY(calc(-1 * var(--u))) scale(0.99, 1.02); } }
 
 @layer base {
   body { background: var(--color-ivory); color: var(--color-wine); }
