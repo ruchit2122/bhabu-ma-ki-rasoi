@@ -23,6 +23,10 @@
   --animate-nod: nod 5s ease-in-out infinite;
   --animate-stir: stir 1.1s ease-in-out infinite alternate, lift 1.1s ease-in-out -0.55s infinite alternate;
   --animate-steam: steam 3.6s ease-out var(--delay, 0s) infinite;
+  --animate-drive: drive 7s infinite;
+  --animate-jolt: jolt 0.4s ease-in-out infinite alternate;
+  --animate-roll: roll 7s infinite;
+  --animate-welcome: welcome 7s ease-in-out infinite;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -44,6 +48,20 @@
 @keyframes stir { from { rotate: -3deg; } to { rotate: 3deg; } }
 @keyframes lift { from { translate: 0 -0.3cqw; } to { translate: 0 0.3cqw; } }
 @keyframes steam { from { opacity: 0; transform: translateY(4cqw); } 35% { opacity: 0.7; } to { opacity: 0; transform: translateY(-5cqw); } }
+
+/* Delivery truck on product pages: it drives in, brakes at the house, the house gives a little hop, and it fades out.
+   `drive` and `roll` share their timing, so the wheels slow down and stop together with the truck. */
+@keyframes drive {
+  from { transform: translateX(-31cqw); opacity: 1; animation-timing-function: cubic-bezier(0.3, 0.2, 0.3, 1); }
+  62%, 90% { transform: translateX(34cqw); opacity: 1; }
+  96%, to { transform: translateX(34cqw); opacity: 0; }
+}
+@keyframes roll {
+  from { transform: none; animation-timing-function: cubic-bezier(0.3, 0.2, 0.3, 1); }
+  62%, to { transform: rotate(1655deg); }
+}
+@keyframes jolt { to { transform: translateY(-0.25cqw); } }
+@keyframes welcome { 0%, 60%, 78%, to { transform: none; } 65% { transform: scale(1.03, 0.96); } 70% { transform: translateY(-1cqw) scale(0.99, 1.02); } }
 
 @layer base {
   body { background: var(--color-ivory); color: var(--color-wine); }

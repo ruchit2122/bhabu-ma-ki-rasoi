@@ -1,6 +1,12 @@
 import { FSSAI_LICENCE } from '@/lib/site';
 import ladduMoment from '@/public/brand/laddu-moment.jpg';
 import milletMoment from '@/public/brand/millet-moment.jpg';
+import dates from '@/public/brand/points/dates.webp';
+import handmade from '@/public/brand/points/handmade.webp';
+import honey from '@/public/brand/points/honey.webp';
+import noPreservatives from '@/public/brand/points/no-preservatives.webp';
+import noSugar from '@/public/brand/points/no-sugar.webp';
+import protein from '@/public/brand/points/protein.webp';
 
 /*
  * Facts for the product pages, taken from the texts and labels of the live store.
@@ -15,7 +21,12 @@ const DIABETES = 'Can I eat it if I have diabetes?';
 export const DETAILS = {
   'peanut-pista-laddu': {
     sweetener: 'Only dates',
-    points: ['No refined sugar', 'No preservatives', 'Sweetened with dates', 'Handmade'],
+    points: [
+      { icon: noSugar, label: 'No refined sugar' },
+      { icon: noPreservatives, label: 'No preservatives' },
+      { icon: dates, label: 'Sweetened with dates' },
+      { icon: handmade, label: 'Handmade' },
+    ],
     ingredients: [
       { bowl: 0, name: 'Peanuts', why: 'For crunch and protein' },
       { bowl: 1, name: 'Pistachios', why: 'Rolled all around' },
@@ -49,7 +60,12 @@ export const DETAILS = {
   },
   'millet-delight-packed-with-nutritious-ingredients-like-jowar-mixed-seeds-and-makhana': {
     sweetener: 'Only honey',
-    points: ['No refined sugar', 'No preservatives', 'Sweetened with honey', '14 g protein per 100 gm'],
+    points: [
+      { icon: noSugar, label: 'No refined sugar' },
+      { icon: noPreservatives, label: 'No preservatives' },
+      { icon: honey, label: 'Sweetened with honey' },
+      { icon: protein, label: '14 g protein in 100 gm' },
+    ],
     ingredients: [
       { bowl: 4, name: 'Jowar', why: 'A naturally gluten-free grain' },
       { bowl: 7, name: 'Honey', why: 'The only sweetener' },

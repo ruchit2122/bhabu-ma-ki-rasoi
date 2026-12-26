@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
     },
   };
 
-  const [name, ...details] = product.title.split(' | '); // same split as ProductCard
+  const [name] = product.title.split(' | '); // same split as ProductCard
   const more = getDetails(handle);
 
   return (
@@ -97,16 +97,15 @@ export default async function ProductPage({ params }: Props) {
         </div>
 
         <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="mb-3 text-sm text-wine/75">
-            <Link href="/" className="hover:text-rani">Home</Link>
-            <span aria-hidden="true" className="mx-2">/</span>
-            <Link href="/collections/all-products" className="hover:text-rani">All Products</Link>
-          </nav>
           <h1 className="text-[2rem] leading-tight sm:text-5xl">{name}</h1>
-          {details.length > 0 && <p className="mt-2 text-sm text-wine/80 sm:text-base">{details.join(' · ')}</p>}
           {more && (
-            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm font-medium">
-              {more.points.map((p) => <li key={p} className="flex gap-1.5"><Icon name="check" className="mt-0.5 size-4 text-rani" />{p}</li>)}
+            <ul className="mt-5 grid grid-cols-4 gap-2 text-center text-xs font-semibold leading-tight sm:text-sm">
+              {more.points.map((p) => (
+                <li key={p.label} className="flex flex-col items-center gap-2">
+                  <Image src={p.icon} alt="" sizes="72px" className="size-14 sm:size-18" />
+                  <span className="text-balance">{p.label}</span>
+                </li>
+              ))}
             </ul>
           )}
           <div className="zari my-5 w-45 text-gold" />

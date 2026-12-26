@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
+import DeliveryDoodle from '@/components/DeliveryDoodle';
 import Icon from '@/components/Icon';
 import { useCart } from '@/context/CartContext';
 import { createCart } from '@/lib/cart';
@@ -135,9 +136,12 @@ export default function ProductForm({ product, partner }: { product: Product; pa
         })}
 
       {canBuy && (
-        <p className="mt-5 min-h-6 text-sm">
-          {arrives && <>Order today, get it by <b className="font-semibold text-rani">{arrives}</b>. Free delivery.</>}
-        </p>
+        <div className="mt-5">
+          <p className="min-h-6 text-sm">
+            {arrives && <>Order today, get it by <b className="font-semibold text-rani">{arrives}</b>. <span className="whitespace-nowrap">Free delivery.</span></>}
+          </p>
+          <DeliveryDoodle />
+        </div>
       )}
 
       <div ref={buttons} className="mt-3 grid gap-3 sm:grid-cols-2">
