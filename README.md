@@ -50,10 +50,10 @@ Customer ──▶ Website (Next.js on Vercel) ──▶ Shopify Storefront API
 ## Features
 
 - Home page with best-selling products
-- Product page: image gallery, size/variant picker, Add to cart, Buy now, "You may also like"
+- Product page: swipe gallery, size cards with price per 100 g, delivery date, Add to cart, Buy now, "Try both", buy bar on phones
 - Collection pages (one template for all): category banner, quick category links, product cards with size choice and Add to cart
 - Search
-- Slide-out cart drawer (change quantity, remove items, checkout)
+- Slide-out cart drawer: progress bar, "take the bigger pack" and "add another taste" offers, savings, checkout
 - Shopify Pages (About, Contact…) and policies (Privacy, Refund, Shipping, Terms)
 - Menu managed from Shopify admin (no code changes needed). On phones it opens as a brass spice box: each bowl is a category
 - Moving 3D icons on the home page (they stand still for visitors who ask their device for less motion)
@@ -70,7 +70,7 @@ Customer ──▶ Website (Next.js on Vercel) ──▶ Shopify Storefront API
 | Phone, email, WhatsApp, Instagram, Facebook, map, FSSAI number | `lib/site.ts` (one place, the whole site follows) |
 | Footer links | `HELP_LINKS` and `LEGAL_LINKS` in `app/layout.tsx` |
 | Categories (home page, footer and phone menu) | `lib/categories.ts`. A category without products hides itself |
-| Customer reviews | `REVIEWS` in `app/page.tsx`: copy a line and change it |
+| Customer reviews | `REVIEWS` in `lib/reviews.ts`: copy a line and change it |
 | WhatsApp questions | `QUESTIONS` in `app/page.tsx` |
 | Sounds | Replace `tap.wav` or `scroll.wav` in `public/sounds/`. Volume: `LOUDNESS` in `components/Sound.tsx` |
 | Icons on the home page | `public/brand/icons/`: `.avif` is the moving one, `.webp` the same icon standing still. Keep the file names |

@@ -21,6 +21,7 @@ export type Variant = {
   title: string;
   availableForSale: boolean;
   price: Money;
+  compareAtPrice: Money | null;
   selectedOptions: { name: string; value: string }[];
 };
 
@@ -43,6 +44,8 @@ export type Collection = {
   products: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ShopCard[] };
 };
 
+export type Pack = Pick<Variant, 'id' | 'title' | 'availableForSale' | 'price'>;
+
 export type CartLine = {
   id: string;
   quantity: number;
@@ -50,7 +53,14 @@ export type CartLine = {
     id: string;
     title: string;
     price: Money;
-    product: { title: string; handle: string; featuredImage: Image | null };
+    compareAtPrice: Money | null;
+    product: {
+      id: string;
+      title: string;
+      handle: string;
+      featuredImage: Image | null;
+      variants: { nodes: Pack[] };
+    };
   };
 };
 

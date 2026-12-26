@@ -5,6 +5,7 @@ import { Poppins } from 'next/font/google';
 import { getCategories } from '@/lib/categories';
 import { shopifyFetch } from '@/lib/shopify';
 import { HOME_QUERY } from '@/lib/queries';
+import { REVIEWS } from '@/lib/reviews';
 import { INSTAGRAM, whatsapp } from '@/lib/site';
 import HomeMotion from '@/components/HomeMotion';
 import { Arch, ArchShape, Heading, MovingIcon } from '@/components/Brand';
@@ -26,9 +27,6 @@ import noSugar from '@/public/brand/icons/no-sugar.webp';
 import kitchen from '@/public/brand/icons/kitchen.webp';
 import natural from '@/public/brand/icons/natural.webp';
 import love from '@/public/brand/icons/love.webp';
-import chetan from '@/public/brand/reviews/chetan_sharma3009.webp';
-import prathima from '@/public/brand/reviews/prathimabharat_m.webp';
-import stepup from '@/public/brand/reviews/stepup_withnisshh.webp';
 import neeta from '@/public/brand/reviews/neeta.soni.108.webp';
 import sapan from '@/public/brand/reviews/sapan_1303.webp';
 
@@ -68,16 +66,7 @@ const STATS = [
   { value: '0', label: 'preservatives or colours' },
 ];
 
-// Real comments from our Instagram, word for word. To add one, copy a line and change it (`photo` can be left out).
-const REVIEWS = [
-  {
-    user: 'chetan_sharma3009',
-    photo: chetan,
-    text: 'Very Healthy, Delicious and Nutritious snack to replace your tempting for sweet and replace your Brunch or evening cravings. A delightful bite full of energy with no guilt. ❤️',
-  },
-  { user: 'prathimabharat_m', photo: prathima, text: 'Really loved ur products and they arrived on my Godh Bharai function. Very good 😊 products.' },
-  { user: 'stepup_withnisshh', photo: stepup, text: 'Absolutely delicious 😋, I\'ve had these and I recommend this ❤️' },
-];
+
 // Short ones, shown under the photo like comments on a post.
 const SHORT_REVIEWS = [
   { user: 'neeta.soni.108', photo: neeta, text: 'very nice 🙌💗🙌' },

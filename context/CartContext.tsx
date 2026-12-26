@@ -14,8 +14,8 @@ type CartContextValue = {
   error: string | null;
   open: () => void;
   close: () => void;
-  add: (variantId: string, quantity?: number) => Promise<void>;
-  update: (lineId: string, quantity: number) => Promise<void>;
+  add: (...variantIds: string[]) => Promise<void>;
+  update: (lineId: string, quantity: number, variantId?: string) => Promise<void>;
   remove: (lineId: string) => Promise<void>;
 };
 
@@ -54,17 +54,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const add = useCallback(
-    async (variantId: string, quantity = 1) => {
+    async (...variantIds: string[]) => {
       const id = localStorage.getItem(KEY);
       const c = await run(() =>
         id
-          ? api.addLine(id, variantId, quantity).catch(() => api.createCart(variantId, quantity))
-          : api.createCart(variantId, quantity),
+          ? api.addLines(id, ...variantIds).catch(() => api.createCart(...variantIds))
+          : api.createCart(...variantIds),
       );
       if (!c) return;
       setIsOpen(true);
       track('AddToCart', {
-        content_ids: [variantId],
+        content_ids: variantIds,
         content_type: 'product',
         value: Number(c.cost.totalAmount.amount),
         currency: c.cost.totalAmount.currencyCode,
@@ -74,9 +74,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const update = useCallback(
-    async (lineId: string, quantity: number) => {
+    async (lineId: string, quantity: number, variantId?: string) => {
       const id = localStorage.getItem(KEY);
-      if (id) await run(() => api.updateLine(id, lineId, quantity));
+      if (id) await run(() => api.updateLine(id, lineId, quantity, variantId));
     },
     [run],
   );

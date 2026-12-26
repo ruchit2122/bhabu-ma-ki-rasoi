@@ -16,14 +16,16 @@ export async function getCart(id: string) {
   return (await shopifyFetch<{ cart: Cart | null }>(CART_QUERY, { id }, 0)).cart;
 }
 
-export const createCart = (merchandiseId: string, quantity = 1) =>
-  mutate(CART_CREATE, 'cartCreate', { lines: [{ merchandiseId, quantity }] });
+const toLines = (variantIds: string[]) => variantIds.map((merchandiseId) => ({ merchandiseId, quantity: 1 }));
 
-export const addLine = (cartId: string, merchandiseId: string, quantity = 1) =>
-  mutate(CART_ADD, 'cartLinesAdd', { cartId, lines: [{ merchandiseId, quantity }] });
+export const createCart = (...variantIds: string[]) => mutate(CART_CREATE, 'cartCreate', { lines: toLines(variantIds) });
 
-export const updateLine = (cartId: string, id: string, quantity: number) =>
-  mutate(CART_UPDATE, 'cartLinesUpdate', { cartId, lines: [{ id, quantity }] });
+export const addLines = (cartId: string, ...variantIds: string[]) =>
+  mutate(CART_ADD, 'cartLinesAdd', { cartId, lines: toLines(variantIds) });
+
+/** With `merchandiseId` the line changes to another size. */
+export const updateLine = (cartId: string, id: string, quantity: number, merchandiseId?: string) =>
+  mutate(CART_UPDATE, 'cartLinesUpdate', { cartId, lines: [{ id, quantity, merchandiseId }] });
 
 export const removeLine = (cartId: string, lineId: string) =>
   mutate(CART_REMOVE, 'cartLinesRemove', { cartId, lineIds: [lineId] });

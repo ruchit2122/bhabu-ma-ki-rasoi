@@ -13,12 +13,12 @@ import MetaPixel from '@/components/MetaPixel';
 import Sound from '@/components/Sound';
 import { getCategories } from '@/lib/categories';
 import { shopifyFetch } from '@/lib/shopify';
-import { MENU_QUERY } from '@/lib/queries';
+import { CATALOG_QUERY, MENU_QUERY } from '@/lib/queries';
 import { EMAIL, FACEBOOK, FSSAI_LICENCE, INSTAGRAM, MAP, PHONE, STORE_NAME, whatsapp } from '@/lib/site';
 import { toLocalPath } from '@/lib/utils';
 import logo from '@/public/brand/logo.png';
 import fssai from '@/public/brand/fssai.svg';
-import type { MenuItem } from '@/types';
+import type { MenuItem, ShopCard } from '@/types';
 
 const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat' });
 
@@ -89,7 +89,11 @@ function FooterLinks({ title, links }: { title: string; links: { href: string; l
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Without its links the site still works, so a failed request must never take it down.
-  const [menu, categories] = await Promise.all([getMenu(), getCategories().catch(() => [])]);
+  const [menu, categories, catalog] = await Promise.all([
+    getMenu(),
+    getCategories().catch(() => []),
+    shopifyFetch<{ products: { nodes: ShopCard[] } }>(CATALOG_QUERY).then((d) => d.products.nodes).catch(() => []),
+  ]);
   return (
     // overflow-hidden: the page stays still behind the open menu
     <html lang="en" className={`${montserrat.variable} has-[dialog[open]]:overflow-hidden`}>
@@ -104,7 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             categories={categories.map(({ handle, title }) => ({ handle, title }))}
             showAccount={!!process.env.SHOPIFY_ACCOUNT_URL}
           />
-          <CartDrawer />
+          <CartDrawer catalog={catalog} />
           {children}
 
           <footer className="bg-wine-deep text-sm text-ivory/85">
