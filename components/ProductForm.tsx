@@ -1,12 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { createCart } from '@/lib/cart';
+import { betterPack, grams } from '@/lib/packs';
 import { formatMoney, track } from '@/lib/utils';
-import type { Product } from '@/types';
+import type { Product, ShopCard } from '@/types';
 
-export default function ProductForm({ product }: { product: Product }) {
+// The Shipping page in Shopify promises delivery within 7 days: change both together.
+const DELIVERY_DAYS = 7;
+const never = () => () => {};
+const deliveryDate = () =>
+  new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(Date.now() + DELIVERY_DAYS * 86_400_000);
+
+/** Sizes, price and buttons. `partner` is the other product offered under "Try both". */
+export default function ProductForm({ product, partner }: { product: Product; partner?: ShopCard }) {
   const { add, isLoading, error } = useCart();
   const variants = product.variants.nodes;
   const initial = variants.find((v) => v.availableForSale) ?? variants[0];
@@ -14,6 +25,10 @@ export default function ProductForm({ product }: { product: Product }) {
     Object.fromEntries(initial?.selectedOptions.map((o) => [o.name, o.value]) ?? []),
   );
   const [buying, setBuying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [bar, setBar] = useState<Element | null>(null);
+  const buttons = useRef<HTMLDivElement>(null);
+  const arrives = useSyncExternalStore(never, deliveryDate, () => ''); // the visitor's day, not the day the page was built
 
   const matches = (opts: Record<string, string>) =>
     variants.find((v) => v.selectedOptions.every((o) => opts[o.name] === o.value));
@@ -28,65 +43,133 @@ export default function ProductForm({ product }: { product: Product }) {
     });
   }, [product]);
 
+  // Phones: while the buttons are off the screen, a small buy bar waits at the bottom (#buy-bar in the page).
+  useEffect(() => {
+    if (!buttons.current) return;
+    const seen = new IntersectionObserver(([e]) => setBar(e.isIntersecting ? null : document.getElementById('buy-bar')));
+    seen.observe(buttons.current);
+    return () => seen.disconnect();
+  }, []);
+
   async function buyNow() {
     if (!variant) return;
     setBuying(true);
+    setFailed(false);
     try {
       const cart = await createCart(variant.id); // separate one-item cart, main cart untouched
       window.location.assign(cart.checkoutUrl);
     } catch {
       setBuying(false);
+      setFailed(true);
     }
   }
 
   const canBuy = !!variant?.availableForSale;
+  const money = (n: number) => formatMoney({ amount: String(n), currencyCode: product.priceRange.minVariantPrice.currencyCode });
+  const saving = variant?.compareAtPrice ? Number(variant.compareAtPrice.amount) - Number(variant.price.amount) : 0;
+  const percent = variant?.compareAtPrice ? Math.round((saving / Number(variant.compareAtPrice.amount)) * 100) : 0;
+  const partnerPack = partner?.variants.nodes.find((v) => v.availableForSale);
+  const addLabel = !canBuy ? 'Sold out' : isLoading ? 'Adding…' : 'Add to cart';
 
   return (
-    <div className="space-y-6">
-      <p className="text-2xl font-semibold text-rani">{variant ? formatMoney(variant.price) : 'Unavailable'}</p>
+    <div>
+      {variant ? (
+        <div aria-live="polite">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-3xl font-semibold text-rani">{formatMoney(variant.price)}</span>
+            {saving > 0 && <s className="text-wine/75">{formatMoney(variant.compareAtPrice!)}</s>}
+            {saving > 0 && <span className="rounded-full bg-rani px-3 py-1 text-xs font-semibold text-ivory">You save {money(saving)} ({percent}%)</span>}
+          </p>
+        </div>
+      ) : (
+        <p className="text-2xl font-semibold text-rani">Unavailable</p>
+      )}
 
       {product.options
         .filter((opt) => opt.optionValues.length > 1)
-        .map((opt) => (
-          <fieldset key={opt.name}>
-            <legend className="mb-2 text-sm font-medium">{opt.name}</legend>
-            <div className="flex flex-wrap gap-2">
-              {opt.optionValues.map(({ name: value }) => {
-                const v = matches({ ...selected, [opt.name]: value });
-                const active = selected[opt.name] === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelected({ ...selected, [opt.name]: value })}
-                    className={`rounded-full border px-5 py-2 text-sm transition-colors ${active ? 'border-wine bg-wine text-ivory' : 'border-gold hover:border-wine'} ${
-                      v?.availableForSale ? '' : 'line-through opacity-60'
-                    }`}
-                  >
-                    {value}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
+        .map((opt) => {
+          // Shopify names one of these options "800 gm" by mistake, so a name that is itself a size reads as "Size".
+          const label = grams(opt.name) ? 'Size' : opt.name;
+          return (
+            <fieldset key={opt.name} className="mt-6">
+              <legend className="mb-2.5 text-sm font-semibold">Choose your {label.toLowerCase()}</legend>
+              <div className="grid grid-cols-2 gap-3">
+                {opt.optionValues.map(({ name: value }) => {
+                  const v = matches({ ...selected, [opt.name]: value });
+                  const weight = grams(value);
+                  const [size, note] = value.split(/ \(|\)/);
+                  const best = v && variants.map((x) => betterPack(variants, x.id)).find((o) => o?.pack.id === v.id);
+                  return (
+                    <label
+                      key={value}
+                      className={`relative flex cursor-pointer flex-col rounded-2xl border border-gold px-3 pb-3.5 pt-4 text-center transition-colors hover:border-wine has-checked:border-wine has-checked:bg-wine has-checked:text-ivory has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-rani ${v?.availableForSale ? '' : 'opacity-60'}`}
+                    >
+                      <input type="radio" name={opt.name} checked={selected[opt.name] === value} onChange={() => setSelected({ ...selected, [opt.name]: value })} className="sr-only" />
+                      {best && <span className="absolute inset-x-0 -top-2.5 mx-auto w-fit rounded-full bg-marigold px-2.5 py-0.5 text-xs font-semibold text-wine-deep">Best value</span>}
+                      <span className="font-semibold">{size}</span>
+                      <span className="text-xs">{note ?? (weight ? 'One box' : '')}</span>
+                      {v && <span className="mt-1.5 text-lg font-semibold">{v.availableForSale ? formatMoney(v.price) : 'Sold out'}</span>}
+                      {v && weight > 0 && <span className="text-xs">{money(Math.round(Number(v.price.amount) / (weight / 100)))} per 100 gm</span>}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          );
+        })}
 
-      <div className="flex flex-col gap-3">
-        <button
-          onClick={() => variant && add(variant.id)}
-          disabled={!canBuy || isLoading}
-          className="btn bg-rani text-base text-ivory hover:bg-wine disabled:opacity-50"
-        >
-          {canBuy ? (isLoading ? 'Adding…' : 'Add to cart') : 'Sold out'}
+      {canBuy && (
+        <p className="mt-5 min-h-6 text-sm">
+          {arrives && <>Order today, get it by <b className="font-semibold text-rani">{arrives}</b>. Free delivery.</>}
+        </p>
+      )}
+
+      <div ref={buttons} className="mt-3 grid gap-3 sm:grid-cols-2">
+        <button onClick={() => variant && add(variant.id)} disabled={!canBuy || isLoading} className="btn bg-rani text-base text-ivory hover:bg-wine disabled:opacity-50">
+          {addLabel}
         </button>
         {canBuy && (
           <button onClick={buyNow} disabled={buying} className="btn border border-wine text-base hover:bg-wine hover:text-ivory disabled:opacity-50">
             {buying ? 'Opening checkout…' : 'Buy now'}
           </button>
         )}
-        {error && <p className="text-sm text-red-700">{error}</p>}
       </div>
+      {(error || failed) && <p role="alert" className="mt-2 text-sm text-red-700">{error || 'Checkout did not open. Please try again.'}</p>}
+
+      {canBuy && partner && partnerPack && (
+        <section aria-labelledby="try-both" className="mt-7 rounded-2xl border border-gold p-4 sm:p-5">
+          <h2 id="try-both" className="text-lg">Try both tastes</h2>
+          <div className="mt-3 flex items-center gap-3">
+            {[{ title: product.title, photo: product.gallery.nodes[0], url: '' }, { title: partner.title, photo: partner.images.nodes[0], url: `/products/${partner.handle}` }].map((p, i) => (
+              <div key={p.title} className="contents">
+                {i > 0 && <span aria-hidden="true" className="text-2xl text-rani">+</span>}
+                <div className="min-w-0 flex-1 text-center text-sm font-medium leading-tight">
+                  {p.photo && <Image src={p.photo.url} alt="" width={200} height={200} className="mb-2 aspect-5/3 w-full rounded-xl object-cover object-bottom" />}
+                  {p.url ? <Link href={p.url} className="underline decoration-gold underline-offset-4 hover:text-rani">{p.title.split(' | ')[0]}</Link> : p.title.split(' | ')[0]}
+                  <span className="mt-0.5 block text-xs font-normal text-wine/75">{(i ? partnerPack : variant).title.split(' (')[0]}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <button onClick={() => add(variant.id, partnerPack.id)} disabled={isLoading} className="btn mt-4 w-full bg-marigold text-wine-deep hover:bg-gold disabled:opacity-50">
+            Add both · {money(Number(variant.price.amount) + Number(partnerPack.price.amount))}
+          </button>
+        </section>
+      )}
+
+      {bar &&
+        createPortal(
+          <div className="flex items-center justify-between gap-4 border-t border-gold bg-ivory px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgb(46_5_24/0.35)] md:hidden">
+            <p className="min-w-0 leading-tight">
+              <span className="text-lg font-semibold text-rani">{variant && formatMoney(variant.price)}</span>
+              <span className="block truncate text-xs">{variant?.title.split(' (')[0]} · Free delivery</span>
+            </p>
+            <button onClick={() => variant && add(variant.id)} disabled={!canBuy || isLoading} className="btn shrink-0 bg-rani px-6 py-3.5 text-ivory disabled:opacity-50">
+              {addLabel}
+            </button>
+          </div>,
+          bar,
+        )}
     </div>
   );
 }

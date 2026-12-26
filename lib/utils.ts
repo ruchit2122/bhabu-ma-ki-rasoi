@@ -4,6 +4,7 @@ export function formatMoney({ amount, currencyCode }: Money) {
   return new Intl.NumberFormat(process.env.NEXT_PUBLIC_LOCALE || 'en-US', {
     style: 'currency',
     currency: currencyCode,
+    trailingZeroDisplay: 'stripIfInteger', // ₹599, not ₹599.00
   }).format(Number(amount));
 }
 

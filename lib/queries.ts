@@ -29,8 +29,11 @@ const CART = `
         id quantity
         merchandise {
           ... on ProductVariant {
-            id title price { ${MONEY} }
-            product { title handle featuredImage { url altText } }
+            id title price { ${MONEY} } compareAtPrice { ${MONEY} }
+            product {
+              id title handle featuredImage { url altText }
+              variants(first: 10) { nodes { id title availableForSale price { ${MONEY} } } }
+            }
           }
         }
       }
@@ -52,14 +55,9 @@ export const PRODUCT_QUERY = `
       gallery: images(first: 20) { nodes { url altText } }
       options { name optionValues { name } }
       variants(first: 100) {
-        nodes { id title availableForSale price { ${MONEY} } selectedOptions { name value } }
+        nodes { id title availableForSale price { ${MONEY} } compareAtPrice { ${MONEY} } selectedOptions { name value } }
       }
     }
-  } ${PRODUCT_CARD}`;
-
-export const RECOMMENDATIONS_QUERY = `
-  query Recommendations($id: ID!) {
-    productRecommendations(productId: $id) { ...ProductCard }
   } ${PRODUCT_CARD}`;
 
 export const COLLECTION_QUERY = `
@@ -73,6 +71,12 @@ export const COLLECTION_QUERY = `
         nodes { ...ShopCard }
       }
     }
+    products(first: 4, sortKey: BEST_SELLING) { nodes { ...ShopCard } }
+  } ${SHOP_CARD}`;
+
+// Offers in the cart and "Try both" on product pages.
+export const CATALOG_QUERY = `
+  query Catalog {
     products(first: 4, sortKey: BEST_SELLING) { nodes { ...ShopCard } }
   } ${SHOP_CARD}`;
 
