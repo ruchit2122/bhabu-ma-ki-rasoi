@@ -27,9 +27,15 @@ function isLight(img: HTMLImageElement) {
   return alpha > 0 && alpha / (48 * 48) < 240 && light / alpha > 200;
 }
 
+/** Biggest letters (in % of the photo's width) that fit the words into `width`, on `lines` lines. */
+function fit(text: string, width: number, lines: number, max: number) {
+  const longest = Math.max(...text.split(/\s+/).map((word) => word.length));
+  return Math.max(1.6, Math.min(max, width / (0.68 * longest), (width * lines * 0.8) / (0.62 * text.length)));
+}
+
 /** Optional logo upload with a live picture of the box. The file stays on the customer's device: they send it in WhatsApp.
     ponytail: no file storage; add Vercel Blob here if the logos must arrive by themselves. */
-export default function LogoField({ onChange }: { onChange: (fileName: string) => void }) {
+export default function LogoField({ business, phone, onChange }: { business: string; phone: string; onChange: (fileName: string) => void }) {
   const [logo, setLogo] = useState<Logo | null>(null);
   const [error, setError] = useState('');
 
@@ -51,6 +57,8 @@ export default function LogoField({ onChange }: { onChange: (fileName: string) =
     else choose(file);
   }
 
+  const textWidth = logo ? 24 : 42;
+
   function loaded(e: React.SyntheticEvent<HTMLImageElement>) {
     const img = e.currentTarget;
     const small = logo?.file.type !== 'image/svg+xml' && Math.max(img.naturalWidth, img.naturalHeight) < PRINT_PIXELS;
@@ -60,10 +68,10 @@ export default function LogoField({ onChange }: { onChange: (fileName: string) =
   return (
     <fieldset className="grid overflow-hidden rounded-3xl bg-wine text-ivory sm:col-span-2 sm:grid-cols-2">
       <legend className="sr-only">Your logo on the boxes (optional)</legend>
-      <div className="relative self-center sm:max-lg:ml-5 sm:max-lg:overflow-hidden sm:max-lg:rounded-2xl">
+      <div className="@container relative self-center sm:max-lg:ml-5 sm:max-lg:overflow-hidden sm:max-lg:rounded-2xl">
         <Image src={box} alt={logo ? 'Your logo on the front of our box' : 'Our box with an empty place for your logo'} sizes="(min-width: 1024px) 460px, (min-width: 640px) 48vw, 92vw" className="h-auto w-full" />
-        <span className={`absolute left-(--l) top-(--t) flex h-(--h) w-(--w) items-center justify-center p-[1.5%] text-wine ${logo?.light ? 'rounded-md bg-wine' : ''}`} style={PANEL}>
-          {logo ? (
+        <span aria-hidden="true" className={`absolute left-(--l) top-(--t) flex h-(--h) w-(--w) items-center justify-center gap-[1.5cqw] p-[1.5cqw] font-semibold ${logo?.light ? 'rounded-md bg-wine text-ivory' : 'text-wine'}`} style={PANEL}>
+          {logo && (
             // eslint-disable-next-line @next/next/no-img-element -- a file on the customer's device
             <img
               key={logo.src}
@@ -71,16 +79,23 @@ export default function LogoField({ onChange }: { onChange: (fileName: string) =
               alt=""
               onLoad={loaded}
               onError={() => choose(null, 'We could not open this picture. Please try another one.')}
-              className={`size-full animate-pop object-contain ${logo.light ? '' : 'mix-blend-multiply'}`}
+              className={`h-full min-w-0 flex-1 animate-pop object-contain ${logo.light ? '' : 'mix-blend-multiply'}`}
             />
-          ) : <span className="text-center text-sm font-semibold text-wine/75 lg:text-base">Your logo here</span>}
+          )}
+          {(business || phone) && (
+            <span className={`flex flex-col justify-center gap-[0.6cqw] leading-[1.15] ${logo ? 'w-[24cqw] shrink-0' : 'w-full text-center'}`}>
+              {business && <span className="line-clamp-3 wrap-anywhere" style={{ fontSize: `${fit(business, textWidth, business.length > 30 ? 3 : 2, 4.6)}cqw` }}>{business}</span>}
+              {phone && <span className="truncate font-medium" style={{ fontSize: `${fit(phone.replace(/ /g, '-'), textWidth, 1.25, 3)}cqw` }}>{phone}</span>}
+            </span>
+          )}
+          {!logo && !business && !phone && <span className="text-sm text-wine/75 lg:text-base">Your logo here</span>}
         </span>
       </div>
 
       <div className="flex min-w-0 flex-col justify-center px-5 py-8 sm:p-6 lg:p-10">
         <p className="text-sm font-medium text-gold">{logo ? 'Preview' : 'Optional'}</p>
         <h3 className="mt-1 text-2xl leading-tight lg:text-3xl">{logo ? 'Your logo looks lovely here.' : 'Your logo on our box'}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-ivory/85">{logo ? 'It goes on the front, below the product name.' : 'Upload your logo and see it on the box right away.'}</p>
+        <p className="mt-3 text-sm leading-relaxed text-ivory/85">{logo ? 'It goes on the front, below the product name.' : 'Upload your logo and see it on the box with your business name and mobile number.'}</p>
 
         <div role="status">
           {logo && <p className="mt-5 flex items-center gap-2.5 text-sm font-medium"><Icon name="check" className="size-5 shrink-0 text-marigold" /><span className="truncate">{logo.file.name}</span></p>}
@@ -99,6 +114,7 @@ export default function LogoField({ onChange }: { onChange: (fileName: string) =
 
         <p id="logo-note" className="mt-6 border-t border-ivory/20 pt-4 text-xs leading-relaxed text-ivory/80">
           {logo ? 'Please also send this file to us in the WhatsApp chat. The final print can look a little different.' : 'PNG, JPG, WEBP or SVG picture.'}
+          {(business || phone) && ' If you do not want your name or number on the box, write it below.'}
         </p>
       </div>
     </fieldset>
