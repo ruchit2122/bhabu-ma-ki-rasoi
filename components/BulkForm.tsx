@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Icon from '@/components/Icon';
+import LogoField from '@/components/LogoField';
 import { BUSINESS_TYPES, PRODUCTS, QUANTITIES, TIMELINES } from '@/lib/bulk';
 import { PHONE, whatsapp } from '@/lib/site';
 import { track } from '@/lib/utils';
@@ -37,12 +38,13 @@ function Choice({ label, name, empty, options }: { label: string; name: string; 
     (app/api/bulk-order) when that is set up (`saves`). */
 export default function BulkForm({ saves }: { saves: boolean }) {
   const [products, setProducts] = useState<string[]>([]);
+  const [logo, setLogo] = useState('');
   const [link, setLink] = useState('');
   const [saved, setSaved] = useState(false);
 
   function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const answers = { ...Object.fromEntries(new FormData(e.currentTarget)), products: products.join(', ') } as Record<string, string>;
+    const answers = { ...Object.fromEntries(new FormData(e.currentTarget)), products: products.join(', '), logo } as Record<string, string>;
     const lines = [
       ['Name', answers.name],
       ['Mobile', answers.phone],
@@ -53,6 +55,7 @@ export default function BulkForm({ saves }: { saves: boolean }) {
       ['Products', answers.products],
       ['Monthly quantity', answers.quantity],
       ['Timeline', answers.timeline],
+      ['Logo on boxes', logo && `Yes, I will send the file here (${logo})`],
       ['More details', answers.message],
     ];
     const url = whatsapp(['*Bulk quote request*', ...lines.filter(([, value]) => value.trim()).map(([name, value]) => `${name}: ${value.trim()}`)].join('\n'));
@@ -102,6 +105,8 @@ export default function BulkForm({ saves }: { saves: boolean }) {
         <Choice label="Purchase Timeline" name="timeline" empty="Select timeline" options={TIMELINES} />
       </div>
 
+      <LogoField onChange={setLogo} />
+
       <label className="block text-sm font-semibold sm:col-span-2">
         Additional Requirements
         <textarea name="message" rows={3} maxLength={600} placeholder="Packing, delivery date, budget or your questions" className={FIELD} />
@@ -115,6 +120,7 @@ export default function BulkForm({ saves }: { saves: boolean }) {
             <p className="mt-4 rounded-xl bg-ivory p-4 text-sm leading-relaxed">
               <b className="font-semibold">{saved ? 'We got your request.' : 'One last step: press send in WhatsApp.'}</b>{' '}
               {saved ? 'Press send in WhatsApp too, so we can reply to you there.' : 'Your answers are already typed there.'}{' '}
+              {logo && <b className="font-semibold">Then attach your logo in the same chat. </b>}
               Did WhatsApp not open? <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold text-rani underline underline-offset-4">Open it here</a> or call <a href={`tel:${PHONE.replace(/ /g, '')}`} className="whitespace-nowrap font-semibold text-rani underline underline-offset-4">{PHONE}</a>.
             </p>
           ) : (
