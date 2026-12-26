@@ -1,32 +1,30 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Banner, Heading } from '@/components/Brand';
 import BulkForm from '@/components/BulkForm';
 import Icon from '@/components/Icon';
-import { CATALOG_QUERY } from '@/lib/queries';
-import { shopifyFetch } from '@/lib/shopify';
 import { FSSAI_LICENCE, MIN_BULK_BOXES, PHONE } from '@/lib/site';
-import type { ShopCard } from '@/types';
 import bulkWide from '@/public/brand/banners/bulk.jpg';
 import bulkTall from '@/public/brand/banners/bulk-phone.jpg';
+import wedding from '@/public/brand/bulk/wedding.jpg';
+import corporate from '@/public/brand/bulk/corporate.jpg';
+import festival from '@/public/brand/bulk/festival.jpg';
+import shop from '@/public/brand/bulk/shop.jpg';
 
 export const metadata: Metadata = {
   title: 'Bulk Orders for Weddings, Companies and Festivals',
   description: 'Order handmade laddus and millet sweets in bulk for weddings, company gifts, festivals and shops. Tell us how many boxes you need and get a price on WhatsApp.',
 };
 
-const STEPS = [
-  { title: 'Tell us what you need', text: 'Fill in the form. WhatsApp opens with your answers.' },
-  { title: 'Get your price', text: 'We reply with the price and the delivery date.' },
-  { title: 'We cook and send', text: 'Your sweets are made fresh by hand and packed in boxes.' },
+const OCCASIONS = [
+  { title: 'Weddings', text: 'Shaadi, engagement, baby shower', photo: wedding },
+  { title: 'Companies', text: 'Gifts for your team and clients', photo: corporate },
+  { title: 'Festivals', text: 'Diwali, Rakhi, Lohri, Holi', photo: festival },
+  { title: 'Shops', text: 'Stores, cafes and hotels', photo: shop },
 ];
 
-export default async function BulkOrders() {
-  // The form still works without the product names.
-  const products = await shopifyFetch<{ products: { nodes: ShopCard[] } }>(CATALOG_QUERY)
-    .then((d) => d.products.nodes.map((p) => p.title.split(' | ')[0]))
-    .catch(() => []);
-
+export default function BulkOrders() {
   return (
     <main>
       <section className="md:px-4 md:pt-6">
@@ -38,24 +36,27 @@ export default async function BulkOrders() {
         </Banner>
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 pt-12 md:pt-16">
-        <Heading note="Three easy steps">How it works</Heading>
-        <ol className="grid gap-6 sm:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="flex gap-4 sm:flex-col sm:items-center sm:text-center">
-              <span className="label flex size-12 shrink-0 items-center justify-center rounded-xl bg-wine text-lg font-semibold text-gold [--line:3px]">{i + 1}</span>
-              <div>
-                <h3 className="text-lg leading-tight">{s.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-wine/80">{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <section id="form" className="mx-auto max-w-5xl scroll-mt-16 px-4 pt-6 md:pt-10">
+        <div className="rounded-3xl bg-cream px-4 py-9 sm:p-10">
+          <h2 className="text-center text-3xl sm:text-5xl">Request a Bulk Quote</h2>
+          <p className="mx-auto mb-8 mt-3 max-w-xl text-center leading-relaxed text-wine/85">Looking for premium, naturally made food products in bulk? Share your requirements and our team will get in touch with you.</p>
+          <BulkForm saves={!!process.env.PABBLY_WEBHOOK_URL} />
+        </div>
       </section>
 
-      <section id="form" className="mx-auto max-w-5xl scroll-mt-16 px-4 py-12 md:py-16">
-        <Heading note="A few quick questions">Tell us about your order</Heading>
-        <BulkForm products={products} saves={!!process.env.PABBLY_WEBHOOK_URL} />
+      <section className="mx-auto max-w-5xl px-4 py-12 md:py-16">
+        <Heading note="For every big order">Made for your occasion</Heading>
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {OCCASIONS.map((o) => (
+            <li key={o.title} className="label border border-gold p-2.5 pb-5 [--line:4px]">
+              <span className="label block aspect-4/3 overflow-hidden before:hidden">
+                <Image src={o.photo} alt="" fill sizes="(min-width: 1024px) 250px, 45vw" className="object-cover" />
+              </span>
+              <h3 className="mt-3 px-1.5 text-base leading-snug">{o.title}</h3>
+              <p className="px-1.5 text-xs leading-relaxed text-wine/80">{o.text}</p>
+            </li>
+          ))}
+        </ul>
         <ul className="mt-10 grid gap-3 border-t border-gold pt-7 text-sm sm:grid-cols-3">
           <li className="flex gap-2.5"><Icon name="check" className="size-5 text-rani" /><span>Want to taste first? <Link href="/collections/all-products" className="font-semibold text-rani underline underline-offset-4">Order one box</Link></span></li>
           <li className="flex gap-2.5"><Icon name="check" className="size-5 text-rani" /><span>FSSAI Lic. No. {FSSAI_LICENCE}</span></li>
