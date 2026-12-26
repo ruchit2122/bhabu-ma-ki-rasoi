@@ -11,7 +11,7 @@ import { whatsapp } from '@/lib/site';
 import { Heading, MovingIcon } from '@/components/Brand';
 import Gallery from '@/components/Gallery';
 import Icon from '@/components/Icon';
-import ProductDetails from '@/components/ProductDetails';
+import ProductDetails, { ProductFacts } from '@/components/ProductDetails';
 import ProductForm from '@/components/ProductForm';
 import { ShopGrid } from '@/components/ShopCard';
 import type { Product, ShopCard } from '@/types';
@@ -110,7 +110,7 @@ export default async function ProductPage({ params }: Props) {
           )}
           <div className="zari my-5 w-45 text-gold" />
 
-          <ProductForm key={product.id} product={product} partner={others[0]} />
+          <ProductForm key={product.id} product={product} partner={others[0]} photo={more?.photo} />
 
           <ul className="mt-7 grid grid-cols-3 divide-x divide-gold text-center text-xs font-semibold leading-tight sm:text-sm">
             {FACTS.map((f) => (
@@ -129,10 +129,12 @@ export default async function ProductPage({ params }: Props) {
               { q: 'What if the box is damaged or wrong?', a: <p>Tell us within 2 days after you get it, and we replace it or take it back. Please keep it unused, in its box, with the invoice. <Link href="/pages/refund-cancellations">Return rules</Link></p> },
             ].map((f) => <Question key={f.q} {...f} />)}
           </div>
+
+          {more && <ProductFacts name={name} details={more} />}
         </div>
       </div>
 
-      {more && <ProductDetails name={name} details={more} />}
+      {more && <ProductDetails details={more} />}
 
       <section className="mx-auto max-w-7xl px-4 pb-14 md:pb-20">
         <Heading note="Real comments from Instagram">Loved by our customers</Heading>
