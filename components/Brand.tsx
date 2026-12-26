@@ -1,5 +1,4 @@
 import Image, { getImageProps, type StaticImageData } from 'next/image';
-import { whatsapp } from '@/lib/site';
 
 // Small brand pieces shared by the home and collection pages.
 
@@ -67,15 +66,5 @@ export function Banner({ wide, tall, alt, className = '', first, children }: { w
       </picture>
       <div className="relative p-6 pt-8 md:w-[38%] md:p-6 md:pr-0 lg:p-8 lg:pl-14 lg:pr-0">{children}</div>
     </div>
-  );
-}
-
-/** Two boxes are on the banners but not in the online shop. Remove this line when they are. */
-export function NotOnline() {
-  return (
-    <p className="mt-3 text-xs leading-relaxed md:mt-4">
-      Saatvik Laddu and Ragi Delight are not online yet.{' '}
-      <a href={whatsapp('Hi! I would like to know about the Saatvik Laddu and the Millet Delight (Ragi).')} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-semibold underline underline-offset-4">Ask on WhatsApp</a>
-    </p>
   );
 }

@@ -59,6 +59,7 @@ async function getMenu(): Promise<MenuItem[]> {
 
 // Footer: change links here. The "Shop" list fills itself with the categories that have products.
 const HELP_LINKS = [
+  { href: '/bulk-orders', label: 'Bulk orders' },
   { href: '/pages/about-us', label: 'Our story' },
   { href: '/pages/shipping', label: 'Shipping' },
   { href: '/pages/refund-cancellations', label: 'Refunds' },

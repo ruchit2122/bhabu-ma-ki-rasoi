@@ -140,6 +140,7 @@ npm run dev                     # open http://localhost:3000
 | `NEXT_PUBLIC_LOCALE` | ✅ | `en-IN` (already set) |
 | `SHOPIFY_ACCOUNT_URL` | Optional | Shopify → Settings → Customer accounts |
 | `SHOPIFY_WEBHOOK_SECRET` | After deploy | Shopify → Settings → Notifications → Webhooks |
+| `PABBLY_WEBHOOK_URL` | For bulk orders in a Google Sheet | Pabbly Connect → your workflow → trigger "Webhook by Pabbly" |
 | `NEXT_PUBLIC_META_PIXEL_ID` | Optional | Meta Events Manager → your Pixel ID |
 | `META_CONVERSIONS_API_TOKEN` | Optional | Meta Events Manager → Settings → Conversions API |
 

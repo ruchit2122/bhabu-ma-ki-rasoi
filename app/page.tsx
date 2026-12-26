@@ -78,7 +78,7 @@ const SHORT_REVIEWS = [
 ];
 
 // A tap opens WhatsApp with the question already typed.
-const QUESTIONS = ['Which box is best for a gift?', 'What is inside the laddus?', 'I want to order in bulk'];
+const QUESTIONS = ['Which box is best for a gift?', 'What is inside the laddus?'];
 
 const FAQS = [
   {
@@ -418,6 +418,7 @@ export default async function Home() {
                     <a href={whatsapp(`Hi! ${q}`)} target="_blank" rel="noopener noreferrer" className="inline-block rounded-2xl rounded-bl-none bg-cream px-4 py-3 text-sm font-medium transition-colors hover:bg-marigold">{q}</a>
                   </li>
                 ))}
+                <li><Link href="/bulk-orders" className="inline-block rounded-2xl rounded-bl-none bg-cream px-4 py-3 text-sm font-medium transition-colors hover:bg-marigold">Order in bulk →</Link></li>
               </ul>
               <div className="mt-7 flex flex-wrap gap-3">
                 <a href={whatsapp()} target="_blank" rel="noopener noreferrer" className="btn grow bg-wine text-ivory hover:bg-rani">
