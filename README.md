@@ -51,7 +51,7 @@ Customer ──▶ Website (Next.js on Vercel) ──▶ Shopify Storefront API
 
 - Home page with best-selling products
 - Product page: image gallery, size/variant picker, Add to cart, Buy now, "You may also like"
-- Collection pages with pagination (one page template for all collections)
+- Collection pages (one template for all): category banner, quick category links, product cards with size choice and Add to cart
 - Search
 - Slide-out cart drawer (change quantity, remove items, checkout)
 - Shopify Pages (About, Contact…) and policies (Privacy, Refund, Shipping, Terms)

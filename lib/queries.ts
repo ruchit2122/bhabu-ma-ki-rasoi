@@ -9,6 +9,16 @@ const PRODUCT_CARD = `
     images(first: 2) { nodes { url altText } }
   }`;
 
+// A card with sizes and "Add to cart". More than 10 sizes: the rest are on the product page.
+const SHOP_CARD = `
+  fragment ShopCard on Product {
+    ...ProductCard
+    description
+    variants(first: 10) {
+      nodes { id title availableForSale price { ${MONEY} } compareAtPrice { ${MONEY} } }
+    }
+  } ${PRODUCT_CARD}`;
+
 // Every cart query/mutation returns ALL of this, so the UI never gets a half-empty cart.
 const CART = `
   fragment CartFields on Cart {
@@ -60,10 +70,11 @@ export const COLLECTION_QUERY = `
       image { url altText }
       products(first: 24, after: $after) {
         pageInfo { hasNextPage endCursor }
-        nodes { ...ProductCard }
+        nodes { ...ShopCard }
       }
     }
-  } ${PRODUCT_CARD}`;
+    products(first: 4, sortKey: BEST_SELLING) { nodes { ...ShopCard } }
+  } ${SHOP_CARD}`;
 
 export const SEARCH_QUERY = `
   query Search($query: String!) {
