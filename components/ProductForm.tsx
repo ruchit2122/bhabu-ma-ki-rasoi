@@ -14,6 +14,7 @@ import type { Product, ShopCard, Variant } from '@/types';
 
 // The Shipping page in Shopify promises delivery within 7 days: change both together.
 const DELIVERY_DAYS = 7;
+const MAX_QUANTITY = 10;
 const never = () => () => {};
 const deliveryDate = () =>
   new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(Date.now() + DELIVERY_DAYS * 86_400_000);
@@ -27,6 +28,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
     Object.fromEntries(initial?.selectedOptions.map((o) => [o.name, o.value]) ?? []),
   );
   const [picked, setPicked] = useState(false); // the visitor chose a size, so "Add to cart" need not ask
+  const [quantity, setQuantity] = useState(1);
   const [buying, setBuying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [bar, setBar] = useState<Element | null>(null);
@@ -61,10 +63,12 @@ export default function ProductForm({ product, partner }: { product: Product; pa
     return () => seen.disconnect();
   }, []);
 
+  const pieces = (id: string) => Array<string>(quantity).fill(id); // the cart counts the same id as one more piece
+
   function addToCart() {
     if (!variant) return;
     if (variants.length > 1 && !picked) sheet.current?.showModal();
-    else add(variant.id);
+    else add(...pieces(variant.id));
   }
 
   async function buyNow() {
@@ -72,7 +76,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
     setBuying(true);
     setFailed(false);
     try {
-      const cart = await createCart(variant.id); // separate one-item cart, main cart untouched
+      const cart = await createCart(...pieces(variant.id)); // separate cart with only this product, main cart untouched
       window.location.assign(cart.checkoutUrl);
     } catch {
       setBuying(false);
@@ -86,6 +90,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
   const percent = variant?.compareAtPrice ? Math.round((saving / Number(variant.compareAtPrice.amount)) * 100) : 0;
   const partnerPack = partner?.variants.nodes.find((v) => v.availableForSale);
   const bigPack = variants.map((v) => betterPack(variants, v.id)).find(Boolean);
+  const total = variant ? money(quantity * Number(variant.price.amount)) : '';
   const addLabel = !canBuy ? 'Sold out' : isLoading ? 'Adding…' : 'Add to cart';
 
   return (
@@ -144,12 +149,20 @@ export default function ProductForm({ product, partner }: { product: Product; pa
         </div>
       )}
 
-      <div ref={buttons} className="mt-3 grid gap-3 sm:grid-cols-2">
-        <button onClick={addToCart} disabled={!canBuy || isLoading} className="btn bg-rani text-base text-ivory hover:bg-wine disabled:opacity-50">
-          {addLabel}
+      {/* Phones and tablets: quantity and "Add to cart" side by side, "Buy now" below. Computers: all in one row. */}
+      <div ref={buttons} className="mt-4 flex flex-wrap gap-3">
+        {canBuy && (
+          <div role="group" aria-label="Quantity" className="flex items-center rounded-xl border border-gold text-lg font-semibold">
+            <button onClick={() => setQuantity(quantity - 1)} disabled={quantity === 1} aria-label="One less" className="h-14 w-11 transition-colors hover:text-rani disabled:opacity-40">−</button>
+            <span aria-live="polite" className="w-7 text-center text-base">{quantity}</span>
+            <button onClick={() => setQuantity(quantity + 1)} disabled={quantity === MAX_QUANTITY} aria-label="One more" className="h-14 w-11 transition-colors hover:text-rani disabled:opacity-40">+</button>
+          </div>
+        )}
+        <button onClick={addToCart} disabled={!canBuy || isLoading} className="btn flex-1 bg-rani px-3 text-base text-ivory hover:bg-wine disabled:opacity-50">
+          {addLabel}{canBuy && !isLoading && quantity > 1 && ` · ${total}`}
         </button>
         {canBuy && (
-          <button onClick={buyNow} disabled={buying} className="btn border border-wine text-base hover:bg-wine hover:text-ivory disabled:opacity-50">
+          <button onClick={buyNow} disabled={buying} className="btn w-full border border-wine px-3 text-base xl:w-auto xl:flex-1 hover:bg-wine hover:text-ivory disabled:opacity-50">
             {buying ? 'Opening checkout…' : 'Buy now'}
           </button>
         )}
@@ -231,7 +244,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
                 return (
                   <li key={v.id}>
                     <button
-                      onClick={() => { choose(v); add(v.id); }}
+                      onClick={() => { choose(v); add(...pieces(v.id)); }}
                       disabled={!v.availableForSale || isLoading}
                       className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors hover:border-wine hover:bg-cream disabled:opacity-60 ${v.id === bigPack?.pack.id ? 'border-rani' : 'border-gold'}`}
                     >
@@ -249,7 +262,7 @@ export default function ProductForm({ product, partner }: { product: Product; pa
                 );
               })}
             </ul>
-            <p role="status" className="mt-4 text-center text-sm text-wine/80">{isLoading ? 'Adding…' : 'Tap a size to add it to your cart.'}</p>
+            <p role="status" className="mt-4 text-center text-sm text-wine/80">{isLoading ? 'Adding…' : quantity > 1 ? `Tap a size to add ${quantity} to your cart.` : 'Tap a size to add it to your cart.'}</p>
             {error && <p role="alert" className="mt-2 text-center text-sm text-red-700">{error}</p>}
           </div>
         </dialog>
@@ -259,8 +272,8 @@ export default function ProductForm({ product, partner }: { product: Product; pa
         createPortal(
           <div className="flex items-center justify-between gap-4 border-t border-gold bg-ivory px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgb(46_5_24/0.35)] md:hidden">
             <p className="min-w-0 leading-tight">
-              <span className="text-lg font-semibold text-rani">{variant && formatMoney(variant.price)}</span>
-              <span className="block truncate text-xs">{variant?.title.split(' (')[0]} · Free delivery</span>
+              <span className="text-lg font-semibold text-rani">{total}</span>
+              <span className="block truncate text-xs">{variant?.title.split(' (')[0]}{quantity > 1 && ` × ${quantity}`} · Free delivery</span>
             </p>
             <button onClick={addToCart} disabled={!canBuy || isLoading} className="btn shrink-0 bg-rani px-6 py-3.5 text-ivory disabled:opacity-50">
               {addLabel}
