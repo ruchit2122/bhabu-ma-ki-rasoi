@@ -1,4 +1,6 @@
 import { FSSAI_LICENCE } from '@/lib/site';
+import millets from '@/public/brand/cat-delights.jpg';
+import laddus from '@/public/brand/cat-laddus.jpg';
 import ladduMoment from '@/public/brand/laddu-moment.jpg';
 import milletMoment from '@/public/brand/millet-moment.jpg';
 import dates from '@/public/brand/points/dates.webp';
@@ -20,6 +22,7 @@ const DIABETES = 'Can I eat it if I have diabetes?';
 
 export const DETAILS = {
   'peanut-pista-laddu': {
+    photo: laddus,
     sweetener: 'Only dates',
     points: [
       { icon: noSugar, label: 'No refined sugar' },
@@ -59,6 +62,7 @@ export const DETAILS = {
     ],
   },
   'millet-delight-packed-with-nutritious-ingredients-like-jowar-mixed-seeds-and-makhana': {
+    photo: millets,
     sweetener: 'Only honey',
     points: [
       { icon: noSugar, label: 'No refined sugar' },

@@ -1,4 +1,5 @@
-import Image, { type StaticImageData } from 'next/image';
+import Image, { getImageProps, type StaticImageData } from 'next/image';
+import { whatsapp } from '@/lib/site';
 
 // Small brand pieces shared by the home and collection pages.
 
@@ -49,5 +50,32 @@ export function ArchShape() {
         <path d={ARCH} transform="scale(0.0111111 0.00625)" />
       </clipPath>
     </svg>
+  );
+}
+
+/** Photo banner with a wide photo for computers and a tall one for phones; each visitor downloads only one.
+    The text sits on the empty part of the photo: left on computers, top on phones. */
+export function Banner({ wide, tall, alt, className = '', first, children }: { wide: StaticImageData; tall: StaticImageData; alt: string; className?: string; first?: boolean; children: React.ReactNode }) {
+  const { props: { srcSet } } = getImageProps({ src: wide, alt, sizes: '(min-width: 1280px) 1248px, 100vw' });
+  const { props: { style, ...phone } } = getImageProps({ src: tall, alt, sizes: '100vw', ...(first && { loading: 'eager', fetchPriority: 'high' }) });
+  return (
+    <div data-reveal={first ? undefined : ''} className={`relative mx-auto max-w-lg overflow-hidden sm:rounded-2xl md:flex md:max-w-7xl md:items-center ${className}`}>
+      <picture>
+        <source media="(min-width: 768px)" srcSet={srcSet} sizes="(min-width: 1280px) 1248px, 100vw" />
+        {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes with the props */}
+        <img {...phone} style={{ color: style?.color }} className="absolute inset-0 size-full object-cover object-bottom md:object-[50%_30%]" />
+      </picture>
+      <div className="relative p-6 pt-8 md:w-[38%] md:p-6 md:pr-0 lg:p-8 lg:pl-14 lg:pr-0">{children}</div>
+    </div>
+  );
+}
+
+/** Two boxes are on the banners but not in the online shop. Remove this line when they are. */
+export function NotOnline() {
+  return (
+    <p className="mt-3 text-xs leading-relaxed md:mt-4">
+      Saatvik Laddu and Ragi Delight are not online yet.{' '}
+      <a href={whatsapp('Hi! I would like to know about the Saatvik Laddu and the Millet Delight (Ragi).')} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-semibold underline underline-offset-4">Ask on WhatsApp</a>
+    </p>
   );
 }

@@ -27,6 +27,7 @@
   --animate-jolt: jolt 0.4s ease-in-out infinite alternate;
   --animate-roll: roll 7s infinite;
   --animate-welcome: welcome 7s ease-in-out infinite;
+  --animate-dots: dots 0.7s linear infinite;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -60,6 +61,7 @@
   from { transform: none; animation-timing-function: cubic-bezier(0.3, 0.2, 0.3, 1); }
   62%, to { transform: rotate(var(--turn)); }
 }
+@keyframes dots { to { stroke-dashoffset: -8; } }
 @keyframes jolt { to { transform: translateY(calc(-0.25 * var(--u))); } }
 @keyframes welcome { 0%, 60%, 78%, to { transform: none; } 65% { transform: scale(1.03, 0.96); } 70% { transform: translateY(calc(-1 * var(--u))) scale(0.99, 1.02); } }
 

@@ -8,7 +8,7 @@ import { HOME_QUERY } from '@/lib/queries';
 import { REVIEWS } from '@/lib/reviews';
 import { INSTAGRAM, whatsapp } from '@/lib/site';
 import HomeMotion from '@/components/HomeMotion';
-import { Arch, ArchShape, Heading, MovingIcon } from '@/components/Brand';
+import { Arch, ArchShape, Banner, Heading, MovingIcon } from '@/components/Brand';
 import Icon from '@/components/Icon';
 import ProductCard from '@/components/ProductCard';
 import type { ProductCard as Card } from '@/types';
@@ -16,6 +16,10 @@ import type { ProductCard as Card } from '@/types';
 import heroPhoto from '@/public/brand/hero.jpg';
 import ingredientsPhoto from '@/public/brand/ingredients.jpg';
 import handmadePhoto from '@/public/brand/handmade.jpg';
+import familyWide from '@/public/brand/banners/family.jpg';
+import familyTall from '@/public/brand/banners/family-phone.jpg';
+import dryfruitWide from '@/public/brand/banners/dryfruit.jpg';
+import dryfruitTall from '@/public/brand/banners/dryfruit-phone.jpg';
 import instagramPhoto from '@/public/brand/instagram.jpg';
 import bhabuMaaArt from '@/public/brand/bhabu-maa.webp';
 import offersArt from '@/public/brand/bhabu-maa-offers.webp';
@@ -222,6 +226,15 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ── All boxes ── */}
+      <section className="pb-16 md:px-4 md:pb-20">
+        <Banner wide={familyWide} tall={familyTall} alt="Peanut Pista Laddu, Saatvik Laddu, Millet Delight Ragi and Millet Delight Jowar boxes with peanuts, dates and seeds" className="aspect-2/3 md:aspect-[2000/723]">
+          <h2 className="text-3xl leading-[1.1] md:text-2xl lg:text-4xl xl:text-5xl">Meet the whole family.</h2>
+          <p className="mt-4 text-sm leading-relaxed max-lg:hidden">Laddus rolled by hand and millet delights cut by hand, in small batches.</p>
+          <Link href={SHOP_ALL} className="btn mt-5 bg-wine text-ivory hover:bg-rani">Shop all products</Link>
+        </Banner>
+      </section>
+
       {/* ── Categories ── */}
       {categories.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pb-16 md:pb-20">
@@ -361,6 +374,17 @@ export default async function Home() {
             </a>
           </div>
         </div>
+      </section>
+
+      {/* ── Dryfruit Mix: not in the Shopify store yet, so the button opens WhatsApp. When it is, link to its product page. ── */}
+      <section className="md:px-4 md:py-20">
+        <Banner wide={dryfruitWide} tall={dryfruitTall} alt="Green Dryfruit Mix Roasted Masala pouch beside a wooden bowl of cashews, almonds and seeds" className="aspect-2/3 text-ivory md:aspect-2/1 md:items-start md:justify-end lg:pt-10">
+          <p className="mb-2 font-medium text-gold max-[379px]:hidden md:max-lg:hidden">Not only sweets</p>
+          <h2 className="text-3xl leading-[1.1] lg:text-4xl xl:text-5xl">Dryfruit Mix, roasted masala.</h2>
+          <p className="mt-4 text-sm leading-relaxed text-ivory/85 max-lg:hidden">Nuts and seeds with a savoury masala coat.</p>
+          <a href={whatsapp('Hi! I would like to know about the Dryfruit Mix (Roasted Masala).')} target="_blank" rel="noopener noreferrer" className={`${BUTTON} mt-5`}><Icon name="whatsapp" className="size-5" /> Ask on WhatsApp</a>
+          <p className="mt-3 text-xs">Not in the online shop yet.</p>
+        </Banner>
       </section>
 
       {/* ── FAQs ── */}

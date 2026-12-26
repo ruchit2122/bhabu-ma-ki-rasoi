@@ -6,9 +6,11 @@ import type { Metadata } from 'next';
 import { shopifyFetch } from '@/lib/shopify';
 import { COLLECTION_QUERY } from '@/lib/queries';
 import { CATEGORIES, getCategories } from '@/lib/categories';
-import { Arch, ArchShape, Heading, MovingIcon } from '@/components/Brand';
+import { Arch, ArchShape, Banner, Heading, MovingIcon, NotOnline } from '@/components/Brand';
 import { ShopGrid } from '@/components/ShopCard';
 import type { Collection, ShopCard } from '@/types';
+import shopWide from '@/public/brand/banners/shop.jpg';
+import shopTall from '@/public/brand/banners/shop-phone.jpg';
 import truck from '@/public/brand/icons/truck.webp';
 import fresh from '@/public/brand/icons/fresh.webp';
 import fssaiLogo from '@/public/brand/fssai.svg';
@@ -57,32 +59,47 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   // A small collection should not be a dead end: show what else we make.
   const more = nodes.length < 3 && !after ? bestsellers.nodes.filter((p) => !nodes.some((n) => n.id === p.id)) : [];
 
+  const breadcrumb = (
+    <nav aria-label="Breadcrumb" className="mb-3 text-sm text-gold">
+      <Link href="/" className="hover:text-ivory">Home</Link>
+      <span aria-hidden="true" className="mx-2">/</span>
+      <span aria-current="page">{title}</span>
+    </nav>
+  );
+
   return (
     <main>
       <ArchShape />
 
       {/* ── Banner ── */}
-      <section className="silk overflow-hidden bg-wine text-ivory [--glow:radial-gradient(30rem_24rem_at_85%_50%,var(--color-rani),transparent_75%)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-7 md:gap-12 md:py-7">
-          <div className="min-w-0 motion-safe:animate-rise">
-            <nav aria-label="Breadcrumb" className="mb-3 text-sm text-gold">
-              <Link href="/" className="hover:text-ivory">Home</Link>
-              <span aria-hidden="true" className="mx-2">/</span>
-              <span aria-current="page">{title}</span>
-            </nav>
-            <h1 className="text-[2rem] leading-[1.08] sm:text-5xl lg:text-6xl">{title}</h1>
-            {text && <p className="mt-3 max-w-xl text-sm leading-relaxed text-ivory/85 sm:text-lg">{text}</p>}
-          </div>
-          {photo && (
-            <div className="w-28 shrink-0 sm:w-36 lg:mr-16 lg:w-40">
-              <Arch className="aspect-[2/3] bg-wine">
-                <Image src={photo} alt="" fill preload sizes="160px" className="object-cover motion-safe:animate-settle" />
-              </Arch>
+      {handle === 'all-products' ? (
+        <section className="md:px-4 md:pt-6">
+          <Banner first wide={shopWide} tall={shopTall} alt="Saatvik Laddu, Peanut Pista Laddu and two Millet Delight boxes behind brass plates of laddus and millet barfi" className="aspect-4/5 bg-wine text-ivory max-[379px]:aspect-3/4 md:aspect-11/5">
+            {breadcrumb}
+            <h1 className="text-[2rem] leading-[1.08] lg:text-5xl xl:text-6xl">{title}</h1>
+            {text && <p className="mt-3 text-sm leading-relaxed text-ivory/85 max-lg:hidden">{text}</p>}
+            <NotOnline />
+          </Banner>
+        </section>
+      ) : (
+        <section className="silk overflow-hidden bg-wine text-ivory [--glow:radial-gradient(30rem_24rem_at_85%_50%,var(--color-rani),transparent_75%)]">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-7 md:gap-12 md:py-7">
+            <div className="min-w-0 motion-safe:animate-rise">
+              {breadcrumb}
+              <h1 className="text-[2rem] leading-[1.08] sm:text-5xl lg:text-6xl">{title}</h1>
+              {text && <p className="mt-3 max-w-xl text-sm leading-relaxed text-ivory/85 sm:text-lg">{text}</p>}
             </div>
-          )}
-        </div>
-        <div className="zari text-gold" />
-      </section>
+            {photo && (
+              <div className="w-28 shrink-0 sm:w-36 lg:mr-16 lg:w-40">
+                <Arch className="aspect-[2/3] bg-wine">
+                  <Image src={photo} alt="" fill preload sizes="160px" className="object-cover motion-safe:animate-settle" />
+                </Arch>
+              </div>
+            )}
+          </div>
+          <div className="zari text-gold" />
+        </section>
+      )}
 
       {/* ── Other categories ── */}
       <nav aria-label="Categories" className="mx-auto grid max-w-2xl auto-cols-fr grid-flow-col gap-1 px-3 pt-6 md:pt-8">
