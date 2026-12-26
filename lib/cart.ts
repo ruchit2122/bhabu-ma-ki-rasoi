@@ -16,7 +16,9 @@ export async function getCart(id: string) {
   return (await shopifyFetch<{ cart: Cart | null }>(CART_QUERY, { id }, 0)).cart;
 }
 
-const toLines = (variantIds: string[]) => variantIds.map((merchandiseId) => ({ merchandiseId, quantity: 1 }));
+/** The same id twice means two pieces. */
+const toLines = (variantIds: string[]) =>
+  [...new Set(variantIds)].map((merchandiseId) => ({ merchandiseId, quantity: variantIds.filter((id) => id === merchandiseId).length }));
 
 export const createCart = (...variantIds: string[]) => mutate(CART_CREATE, 'cartCreate', { lines: toLines(variantIds) });
 

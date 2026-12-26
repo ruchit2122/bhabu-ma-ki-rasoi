@@ -64,7 +64,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (!c) return;
       setIsOpen(true);
       track('AddToCart', {
-        content_ids: variantIds,
+        content_ids: [...new Set(variantIds)],
         content_type: 'product',
         value: Number(c.cost.totalAmount.amount),
         currency: c.cost.totalAmount.currencyCode,
