@@ -1,10 +1,10 @@
-import { MIN_BULK_BOXES } from '@/lib/site';
+import { BUSINESS_TYPES, QUANTITIES, TIMELINES } from '@/lib/bulk';
 
-// Bulk order form → Pabbly Connect webhook → Google Sheet. Set PABBLY_WEBHOOK_URL (server only, never NEXT_PUBLIC_).
+// Bulk quote form → Pabbly Connect webhook → Google Sheet. Set PABBLY_WEBHOOK_URL (server only, never NEXT_PUBLIC_).
 // ponytail: only a hidden field stops robots; add a rate limit if junk rows appear in the sheet.
 
 /** Field name → longest answer. The names are the ones to map to the columns in Pabbly. */
-const FIELDS = { occasion: 40, products: 300, boxes: 6, date: 10, city: 120, pincode: 6, places: 40, name: 120, phone: 16, email: 120, company: 120, gst: 15, message: 600 };
+const FIELDS = { name: 120, phone: 16, email: 120, business: 120, type: 60, city: 120, products: 200, quantity: 60, timeline: 60, message: 600 };
 
 export async function POST(req: Request) {
   const body: unknown = await req.json().catch(() => null);
@@ -18,9 +18,9 @@ export async function POST(req: Request) {
   row.phone = row.phone.replace(/\D/g, ''); // "+91…" would be read as a sum in the sheet
 
   const valid =
-    row.occasion && row.city && row.name &&
-    /^\d+$/.test(row.boxes) && Number(row.boxes) >= MIN_BULK_BOXES &&
-    /^\d{4}-\d\d-\d\d$/.test(row.date) && /^[1-9]\d{5}$/.test(row.pincode) && /^\d{10,15}$/.test(row.phone);
+    row.name && row.business && row.city && row.products &&
+    /^\d{10,15}$/.test(row.phone) && /^\S+@\S+$/.test(row.email) &&
+    BUSINESS_TYPES.includes(row.type) && QUANTITIES.includes(row.quantity) && TIMELINES.includes(row.timeline);
   if (!valid) return new Response('Please check your answers', { status: 400 });
 
   // A sheet runs text that starts with = + - @ as a formula. A leading ' keeps it as text.
