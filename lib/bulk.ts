@@ -23,3 +23,8 @@ export const BUSINESS_TYPES = [
 ];
 
 export const TIMELINES = ['As soon as possible', 'Within 1 month', 'In 1 to 3 months', 'Later, I am comparing prices'];
+
+export const LOGO_MAX_MB = 4; // Vercel accepts at most 4.5 MB in one request
+/** Only links to our own logo store may reach the sheet: they are put into a formula there. */
+export const LOGO_URL = /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/logos\/[\w.-]+$/i;
+export type LogoAnswer = { name: string; url: string; busy: boolean };

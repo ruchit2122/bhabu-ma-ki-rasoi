@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Icon from '@/components/Icon';
 import LogoField from '@/components/LogoField';
-import { BUSINESS_TYPES, PRODUCTS, QUANTITIES, TIMELINES } from '@/lib/bulk';
+import { BUSINESS_TYPES, type LogoAnswer, PRODUCTS, QUANTITIES, TIMELINES } from '@/lib/bulk';
 import { PHONE, whatsapp } from '@/lib/site';
 import { track } from '@/lib/utils';
+import { readAd } from '@/lib/utm';
 
 const FIELD = 'mt-1.5 block w-full rounded-xl border border-gold bg-ivory px-4 py-3 text-base font-normal placeholder:text-wine/55 focus:border-rani focus:outline-2 focus:outline-rani';
 const Star = () => <span aria-hidden="true" className="text-rani"> *</span>;
@@ -38,7 +39,7 @@ function Choice({ label, name, empty, options }: { label: string; name: string; 
     (app/api/bulk-order) when that is set up (`saves`). */
 export default function BulkForm({ saves }: { saves: boolean }) {
   const [products, setProducts] = useState<string[]>([]);
-  const [logo, setLogo] = useState('');
+  const [logo, setLogo] = useState<LogoAnswer>({ name: '', url: '', busy: false });
   const [business, setBusiness] = useState(''); // these two also show on the box
   const [phone, setPhone] = useState('');
   const [link, setLink] = useState('');
@@ -46,7 +47,7 @@ export default function BulkForm({ saves }: { saves: boolean }) {
 
   function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const answers = { ...Object.fromEntries(new FormData(e.currentTarget)), products: products.join(', '), logo } as Record<string, string>;
+    const answers = { ...Object.fromEntries(new FormData(e.currentTarget)), products: products.join(', '), logo: logo.name, logo_link: logo.url } as Record<string, string>;
     const lines = [
       ['Name', answers.name],
       ['Mobile', answers.phone],
@@ -57,7 +58,7 @@ export default function BulkForm({ saves }: { saves: boolean }) {
       ['Products', answers.products],
       ['Monthly quantity', answers.quantity],
       ['Timeline', answers.timeline],
-      ['Logo on boxes', logo && `Yes, I will send the file here (${logo})`],
+      ['Logo on boxes', logo.url || (logo.name && `Yes, I will send the file here (${logo.name})`)],
       ['More details', answers.message],
     ];
     const url = whatsapp(['*Bulk quote request*', ...lines.filter(([, value]) => value.trim()).map(([name, value]) => `${name}: ${value.trim()}`)].join('\n'));
@@ -66,7 +67,7 @@ export default function BulkForm({ saves }: { saves: boolean }) {
     setSaved(false);
     // keepalive: it still arrives when the phone jumps to WhatsApp. If it fails, the WhatsApp message is still there.
     if (saves) {
-      fetch('/api/bulk-order', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers) })
+      fetch('/api/bulk-order', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...readAd(), ...answers }) })
         .then((res) => (res.ok ? res.json() : { saved: false }))
         .then((answer: { saved: boolean }) => setSaved(answer.saved))
         .catch(() => {});
@@ -107,7 +108,7 @@ export default function BulkForm({ saves }: { saves: boolean }) {
         <Choice label="Purchase Timeline" name="timeline" empty="Select timeline" options={TIMELINES} />
       </div>
 
-      <LogoField business={business.trim()} phone={phone.trim()} onChange={setLogo} />
+      <LogoField business={business.trim()} phone={phone.trim()} answer={logo} onChange={setLogo} />
 
       <label className="block text-sm font-semibold sm:col-span-2">
         Additional Requirements
@@ -116,13 +117,13 @@ export default function BulkForm({ saves }: { saves: boolean }) {
 
       <div className="sm:col-span-2">
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-        <button className="btn w-full bg-rani text-base text-ivory hover:bg-wine"><Icon name="whatsapp" className="size-5" /> Request a quote</button>
+        <button disabled={logo.busy} className="btn w-full bg-rani text-base text-ivory hover:bg-wine disabled:cursor-wait disabled:opacity-70"><Icon name="whatsapp" className="size-5" /> {logo.busy ? 'Sending your logo…' : 'Request a quote'}</button>
         <div role="status">
           {link ? (
             <p className="mt-4 rounded-xl bg-ivory p-4 text-sm leading-relaxed">
               <b className="font-semibold">{saved ? 'We got your request.' : 'One last step: press send in WhatsApp.'}</b>{' '}
               {saved ? 'Press send in WhatsApp too, so we can reply to you there.' : 'Your answers are already typed there.'}{' '}
-              {logo && <b className="font-semibold">Then attach your logo in the same chat. </b>}
+              {logo.name && !logo.url && <b className="font-semibold">Then attach your logo in the same chat. </b>}
               Did WhatsApp not open? <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold text-rani underline underline-offset-4">Open it here</a> or call <a href={`tel:${PHONE.replace(/ /g, '')}`} className="whitespace-nowrap font-semibold text-rani underline underline-offset-4">{PHONE}</a>.
             </p>
           ) : (

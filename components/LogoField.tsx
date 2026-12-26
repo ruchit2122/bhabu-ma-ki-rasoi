@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Icon from '@/components/Icon';
+import { LOGO_MAX_MB, type LogoAnswer } from '@/lib/bulk';
 import box from '@/public/brand/bulk/logo-box.jpg';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
-const MAX_MB = 10;
 const PRINT_PIXELS = 1000; // smaller logos get a "may print blurred" note
 
 type Logo = { file: File; src: string; small?: boolean; light?: boolean };
@@ -33,11 +33,12 @@ function fit(text: string, width: number, lines: number, max: number) {
   return Math.max(1.6, Math.min(max, width / (0.68 * longest), (width * lines * 0.8) / (0.62 * text.length)));
 }
 
-/** Optional logo upload with a live picture of the box. The file stays on the customer's device: they send it in WhatsApp.
-    ponytail: no file storage; add Vercel Blob here if the logos must arrive by themselves. */
-export default function LogoField({ business, phone, onChange }: { business: string; phone: string; onChange: (fileName: string) => void }) {
+/** Optional logo upload with a live picture of the box. The file goes to our store (app/api/logo) as soon as it is chosen.
+    If that fails, the form asks the customer to send it in WhatsApp. */
+export default function LogoField({ business, phone, answer, onChange }: { business: string; phone: string; answer: LogoAnswer; onChange: (logo: LogoAnswer) => void }) {
   const [logo, setLogo] = useState<Logo | null>(null);
   const [error, setError] = useState('');
+  const latest = useRef<File | null>(null); // an older upload that ends late must not replace a newer logo
 
   const src = logo?.src;
   useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
@@ -45,7 +46,14 @@ export default function LogoField({ business, phone, onChange }: { business: str
   function choose(file: File | null, problem = '') {
     setError(problem);
     setLogo(file && { file, src: URL.createObjectURL(file) });
-    onChange(file?.name ?? '');
+    latest.current = file;
+    onChange({ name: file?.name ?? '', url: '', busy: !!file });
+    if (file) {
+      fetch('/api/logo', { method: 'POST', body: file, signal: AbortSignal.timeout(30_000) })
+        .then((res) => (res.ok ? res.json() : { url: '' }))
+        .catch(() => ({ url: '' }))
+        .then(({ url }: { url: string }) => { if (latest.current === file) onChange({ name: file.name, url, busy: false }); });
+    }
   }
 
   function pick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -53,7 +61,7 @@ export default function LogoField({ business, phone, onChange }: { business: str
     e.target.value = ''; // the same file can be chosen again
     if (!file) return;
     if (!TYPES.includes(file.type)) choose(null, 'We can only show PNG, JPG, WEBP or SVG pictures. You can send other files to us in WhatsApp.');
-    else if (file.size > MAX_MB * 1024 * 1024) choose(null, `This file is too big. Please choose one under ${MAX_MB} MB.`);
+    else if (file.size > LOGO_MAX_MB * 1024 * 1024) choose(null, `This file is too big. Please choose one under ${LOGO_MAX_MB} MB, or send it to us in WhatsApp.`);
     else choose(file);
   }
 
@@ -113,7 +121,8 @@ export default function LogoField({ business, phone, onChange }: { business: str
         </div>
 
         <p id="logo-note" className="mt-6 border-t border-ivory/20 pt-4 text-xs leading-relaxed text-ivory/80">
-          {logo ? 'Please also send this file to us in the WhatsApp chat. The final print can look a little different.' : 'PNG, JPG, WEBP or SVG picture.'}
+          {!logo ? `PNG, JPG, WEBP or SVG picture, up to ${LOGO_MAX_MB} MB.` : answer.busy ? 'Sending your logo to us…' : answer.url ? 'We have your logo.' : 'Please also send this file to us in the WhatsApp chat.'}
+          {logo && ' The final print can look a little different.'}
           {(business || phone) && ' If you do not want your name or number on the box, write it below.'}
         </p>
       </div>
