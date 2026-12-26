@@ -9,7 +9,7 @@ import allPhoto from '@/public/brand/cat-all.jpg';
 
 // The shop's categories: windows on the home page, bowls in the phone menu, links in the footer.
 // `handle` is the Shopify collection handle.
-const CATEGORIES = [
+export const CATEGORIES = [
   { handle: 'winter-special', title: 'Winter Special', text: 'Seasonal favourites that keep you warm', photo: winterPhoto },
   { handle: 'laddus', title: 'Laddus', text: 'Nuts, seeds and dates, rolled by hand', photo: laddusPhoto },
   { handle: 'delights', title: 'Millet Delights', text: 'Jowar and ragi, with roasted makhana and seeds', photo: delightsPhoto },

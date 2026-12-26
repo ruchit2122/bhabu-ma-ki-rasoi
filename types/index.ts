@@ -11,6 +11,11 @@ export type ProductCard = {
   images: { nodes: Image[] };
 };
 
+export type ShopCard = ProductCard & {
+  description: string;
+  variants: { nodes: { id: string; title: string; availableForSale: boolean; price: Money; compareAtPrice: Money | null }[] };
+};
+
 export type Variant = {
   id: string;
   title: string;
@@ -35,7 +40,7 @@ export type Collection = {
   description: string;
   seo: { title: string | null; description: string | null };
   image: Image | null;
-  products: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ProductCard[] };
+  products: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: ShopCard[] };
 };
 
 export type CartLine = {
