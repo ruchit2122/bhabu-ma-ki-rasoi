@@ -6,14 +6,15 @@ import type { ProductCard } from '@/types';
 
 export const metadata: Metadata = { title: 'Search', robots: { index: false } };
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const query = ((await searchParams).q ?? '').trim();
+export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
+  const query = ([(await searchParams).q].flat()[0] ?? '').trim();
   const products = query
     ? (await shopifyFetch<{ products: { nodes: ProductCard[] } }>(SEARCH_QUERY, { query })).products.nodes
     : [];
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
+      <h1 className="mb-6 text-center text-4xl sm:text-5xl">Search</h1>
       {/* Plain GET form: works without JavaScript */}
       <form action="/search" className="mx-auto mb-10 max-w-xl">
         <input

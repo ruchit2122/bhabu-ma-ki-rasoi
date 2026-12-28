@@ -78,7 +78,7 @@ export default function BulkForm({ saves }: { saves: boolean }) {
   return (
     <form onSubmit={send} className="grid gap-5 sm:grid-cols-2">
       <Field label="Full Name" name="name" autoComplete="name" />
-      <Field label="Mobile Number" name="phone" type="tel" pattern="[0-9+ ]{10,16}" title="At least 10 numbers" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <Field label="Mobile Number" name="phone" type="tel" pattern=" *\+?([ \-]*[0-9]){10,15} *" title="10 to 15 numbers" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
       <Field label="Email Address" name="email" type="email" autoComplete="email" />
       <Field label="Business Name" name="business" autoComplete="organization" placeholder="Or your own name" value={business} onChange={(e) => setBusiness(e.target.value)} />
       <div className="sm:col-span-2"><Field label="City / Location" name="city" autoComplete="address-level2" /></div>

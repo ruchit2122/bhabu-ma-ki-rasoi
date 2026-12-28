@@ -8,7 +8,7 @@ import { HOME_QUERY } from '@/lib/queries';
 import { REVIEWS } from '@/lib/reviews';
 import { INSTAGRAM, whatsapp } from '@/lib/site';
 import HomeMotion from '@/components/HomeMotion';
-import { Arch, ArchShape, Banner, Heading, MovingIcon } from '@/components/Brand';
+import { Arch, ArchShape, Banner, Facts, Heading, MovingIcon } from '@/components/Brand';
 import Icon from '@/components/Icon';
 import ProductCard from '@/components/ProductCard';
 import type { ProductCard as Card } from '@/types';
@@ -23,10 +23,7 @@ import dryfruitTall from '@/public/brand/banners/dryfruit-phone.jpg';
 import instagramPhoto from '@/public/brand/instagram.jpg';
 import bhabuMaaArt from '@/public/brand/bhabu-maa.webp';
 import offersArt from '@/public/brand/bhabu-maa-offers.webp';
-import fssaiLogo from '@/public/brand/fssai.svg';
 // 3D icons standing still. The moving ones (.avif) are used by their address: Next.js cannot import that kind of file yet.
-import truck from '@/public/brand/icons/truck.webp';
-import fresh from '@/public/brand/icons/fresh.webp';
 import noSugar from '@/public/brand/icons/no-sugar.webp';
 import kitchen from '@/public/brand/icons/kitchen.webp';
 import natural from '@/public/brand/icons/natural.webp';
@@ -38,12 +35,6 @@ import sapan from '@/public/brand/reviews/sapan_1303.webp';
 const hindi = Poppins({ subsets: ['devanagari'], weight: '600' });
 
 const SHOP_ALL = '/collections/all-products';
-
-const TRUST = [
-  { icon: truck, moving: '/brand/icons/truck.avif', label: 'Free shipping' },
-  { icon: fssaiLogo, label: 'FSSAI certified' },
-  { icon: fresh, moving: '/brand/icons/fresh.avif', label: 'Freshly made' },
-];
 
 const PROMISES = [
   { icon: noSugar, moving: '/brand/icons/no-sugar.avif', title: 'No artificial sugar, no palm oil' },
@@ -83,7 +74,7 @@ const QUESTIONS = ['Which box is best for a gift?', 'What is inside the laddus?'
 const FAQS = [
   {
     q: 'What makes Bhabu Maa Ki Rasoi unique?',
-    a: 'We carry forward a 74-year-old family legacy rooted in pure, home-style cooking. All our products are handmade with natural ingredients, just like our founder Bhabu Maa used to make for her family.',
+    a: 'We carry forward a 74-year-old family legacy rooted in pure, home-style cooking. All our products are handmade with natural ingredients, just like our founder’s mother, Bhabu Maa, used to make for her family.',
   },
   {
     q: 'Do you use preservatives or artificial colors?',
@@ -143,14 +134,7 @@ export default async function Home() {
               <Link href={SHOP_ALL} className={BUTTON}>Shop now</Link>
               <a href="#story" className={BUTTON_LINE}>Our story</a>
             </div>
-            <ul className="label mt-5 grid max-w-md grid-cols-3 divide-x divide-gold bg-ivory px-2 py-4 text-center text-xs font-semibold leading-tight text-wine [--delay:240ms] [--line:5px] motion-safe:animate-rise sm:text-[13px]">
-              {TRUST.map((t) => (
-                <li key={t.label} className="flex flex-col items-center gap-2 px-2">
-                  <MovingIcon icon={t.icon} moving={t.moving} sizes="64px" className="h-14 w-16 object-contain" />
-                  {t.label}
-                </li>
-              ))}
-            </ul>
+            <Facts delivery="Free shipping" className="label mt-5 max-w-md bg-ivory px-2 py-4 text-wine [--delay:240ms] [--line:5px] motion-safe:animate-rise sm:text-[13px]" />
           </div>
 
           <div data-hero-photo className="relative mx-auto w-full max-w-[300px] sm:max-w-sm">

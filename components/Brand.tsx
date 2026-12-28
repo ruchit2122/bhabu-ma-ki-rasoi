@@ -1,4 +1,7 @@
 import Image, { getImageProps, type StaticImageData } from 'next/image';
+import truck from '@/public/brand/icons/truck.webp';
+import fresh from '@/public/brand/icons/fresh.webp';
+import fssaiLogo from '@/public/brand/fssai.svg';
 
 // Small brand pieces shared by the home and collection pages.
 
@@ -9,6 +12,25 @@ export function MovingIcon({ icon, moving, sizes, className }: { icon: StaticIma
       {moving && <source srcSet={moving} type="image/avif" media="(prefers-reduced-motion: no-preference)" />}
       <Image src={icon} alt="" sizes={sizes} className={className} />
     </picture>
+  );
+}
+
+/** Truck, FSSAI logo and fresh laddus in one row. `delivery` is the text under the truck. */
+export function Facts({ delivery, className }: { delivery: string; className: string }) {
+  const facts = [
+    { icon: truck, moving: '/brand/icons/truck.avif', label: delivery },
+    { icon: fssaiLogo, label: 'FSSAI certified' },
+    { icon: fresh, moving: '/brand/icons/fresh.avif', label: 'Freshly made' },
+  ];
+  return (
+    <ul className={`grid grid-cols-3 divide-x divide-gold text-center text-xs font-semibold leading-tight ${className}`}>
+      {facts.map((f) => (
+        <li key={f.label} className="flex flex-col items-center gap-2 px-2">
+          <MovingIcon icon={f.icon} moving={f.moving} sizes="64px" className="h-14 w-16 object-contain" />
+          <span className="text-balance">{f.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

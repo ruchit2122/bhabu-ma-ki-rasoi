@@ -14,7 +14,7 @@ import Sound from '@/components/Sound';
 import { getCategories } from '@/lib/categories';
 import { shopifyFetch } from '@/lib/shopify';
 import { CATALOG_QUERY, MENU_QUERY } from '@/lib/queries';
-import { EMAIL, FACEBOOK, FSSAI_LICENCE, INSTAGRAM, MAP, PHONE, STORE_NAME, whatsapp } from '@/lib/site';
+import { EMAIL, FACEBOOK, FSSAI_LICENCE, INSTAGRAM, MAP, PHONE, SITE_URL, STORE_NAME, whatsapp } from '@/lib/site';
 import { toLocalPath } from '@/lib/utils';
 import logo from '@/public/brand/logo.png';
 import fssai from '@/public/brand/fssai.svg';
@@ -26,7 +26,7 @@ const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat
 export const viewport: Viewport = { themeColor: '#2e0518' };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: new URL(SITE_URL),
   title: { default: `Healthy Evening Snacks & Sugar-Free Mithai | ${STORE_NAME}`, template: `%s | ${STORE_NAME}` },
   description:
     'Nutritious homemade snacks and no-sugar mithai from Bhabu Maa Ki Rasoi. Handmade in small batches with 100% natural ingredients and no preservatives.',
@@ -107,7 +107,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Navbar
             menu={menu}
             categories={categories.map(({ handle, title }) => ({ handle, title }))}
-            showAccount={!!process.env.SHOPIFY_ACCOUNT_URL}
           />
           <CartDrawer catalog={catalog} />
           {children}

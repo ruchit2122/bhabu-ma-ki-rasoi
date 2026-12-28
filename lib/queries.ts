@@ -23,7 +23,7 @@ const SHOP_CARD = `
 const CART = `
   fragment CartFields on Cart {
     id checkoutUrl totalQuantity
-    cost { subtotalAmount { ${MONEY} } totalAmount { ${MONEY} } }
+    cost { totalAmount { ${MONEY} } }
     lines(first: 100) {
       nodes {
         id quantity
@@ -39,11 +39,6 @@ const CART = `
       }
     }
   }`;
-
-export const PRODUCTS_QUERY = `
-  query Products($first: Int!) {
-    products(first: $first, sortKey: BEST_SELLING) { nodes { ...ProductCard } }
-  } ${PRODUCT_CARD}`;
 
 export const PRODUCT_QUERY = `
   query Product($handle: String!) {
@@ -104,7 +99,7 @@ export const STOCK_QUERY = `
 
 export const PAGE_QUERY = `
   query Page($handle: String!) {
-    page(handle: $handle) { title body seo { title description } }
+    page(handle: $handle) { title body bodySummary seo { title description } }
   }`;
 
 export const POLICIES_QUERY = `
@@ -117,11 +112,10 @@ export const POLICIES_QUERY = `
     }
   }`;
 
-// ponytail: first 250 of each; paginate when the catalog grows past that.
+// ponytail: first 250; paginate when the catalog grows past that.
 export const SITEMAP_QUERY = `
   query Sitemap {
     products(first: 250) { nodes { handle updatedAt } }
-    collections(first: 250) { nodes { handle updatedAt } }
   }`;
 
 export const CART_QUERY = `

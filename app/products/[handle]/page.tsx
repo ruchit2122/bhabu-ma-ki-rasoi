@@ -8,22 +8,13 @@ import { CATALOG_QUERY, PRODUCT_QUERY } from '@/lib/queries';
 import { getDetails } from '@/lib/product-details';
 import { REVIEWS } from '@/lib/reviews';
 import { whatsapp } from '@/lib/site';
-import { Heading, MovingIcon } from '@/components/Brand';
+import { Facts, Heading } from '@/components/Brand';
 import Gallery from '@/components/Gallery';
 import Icon from '@/components/Icon';
 import ProductDetails, { ProductFacts } from '@/components/ProductDetails';
 import ProductForm from '@/components/ProductForm';
 import { ShopGrid } from '@/components/ShopCard';
 import type { Product, ShopCard } from '@/types';
-import truck from '@/public/brand/icons/truck.webp';
-import fresh from '@/public/brand/icons/fresh.webp';
-import fssaiLogo from '@/public/brand/fssai.svg';
-
-const FACTS = [
-  { icon: truck, moving: '/brand/icons/truck.avif', label: 'Free delivery in India' },
-  { icon: fssaiLogo, label: 'FSSAI certified' },
-  { icon: fresh, moving: '/brand/icons/fresh.avif', label: 'Freshly made' },
-];
 
 // Questions that are the same for every product.
 const ORDER_FAQ = [
@@ -99,7 +90,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="min-w-0">
           <h1 className="text-[2rem] leading-tight sm:text-4xl lg:text-5xl">{name}</h1>
           {more && (
-            <ul className="mt-5 grid grid-cols-4 gap-2 text-center text-xs font-semibold leading-tight lg:text-sm">
+            <ul className="mt-5 grid grid-cols-4 gap-2 text-center text-xs font-semibold leading-tight max-[359px]:gap-1 max-[359px]:text-[11px] lg:text-sm">
               {more.points.map((p) => (
                 <li key={p.label} className="flex flex-col items-center gap-2">
                   <Image src={p.icon} alt="" sizes="72px" className="size-14 lg:size-16" />
@@ -112,14 +103,7 @@ export default async function ProductPage({ params }: Props) {
 
           <ProductForm key={product.id} product={product} partner={others[0]} photo={more?.photo} />
 
-          <ul className="mt-7 grid grid-cols-3 divide-x divide-gold text-center text-xs font-semibold leading-tight sm:text-sm">
-            {FACTS.map((f) => (
-              <li key={f.label} className="flex flex-col items-center gap-2 px-2">
-                <MovingIcon icon={f.icon} moving={f.moving} sizes="64px" className="h-14 w-16 object-contain" />
-                <span className="text-balance">{f.label}</span>
-              </li>
-            ))}
-          </ul>
+          <Facts delivery="Free delivery in India" className="mt-7 sm:text-sm" />
 
           <div className="mt-7 divide-y divide-gold border-y border-gold">
             {[

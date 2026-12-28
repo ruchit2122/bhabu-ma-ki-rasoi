@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { Cart } from '@/types';
 import * as api from '@/lib/cart';
-import { track } from '@/lib/utils';
+import { numericId, track } from '@/lib/utils';
 
 const KEY = 'cart_id';
 
@@ -27,14 +27,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Restore the cart; drop the id if Shopify no longer knows it (expired / already checked out).
+  // Restore the cart; drop the id only when Shopify no longer knows it (expired / already checked out),
+  // never because the network failed.
   useEffect(() => {
     const id = localStorage.getItem(KEY);
     if (!id) return;
     api
       .getCart(id)
       .then((c) => (c ? setCart(c) : localStorage.removeItem(KEY)))
-      .catch(() => localStorage.removeItem(KEY));
+      .catch(() => {});
   }, []);
 
   const run = useCallback(async (fn: () => Promise<Cart>) => {
@@ -46,7 +47,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(KEY, c.id);
       return c;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong');
+      // fetch throws a TypeError when the network fails
+      setError(e instanceof Error && !(e instanceof TypeError) ? e.message : 'Connection problem. Please try again.');
       return null;
     } finally {
       setIsLoading(false);
@@ -58,15 +60,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const id = localStorage.getItem(KEY);
       const c = await run(() =>
         id
-          ? api.addLines(id, ...variantIds).catch(() => api.createCart(...variantIds))
+          ? api.addLines(id, ...variantIds).catch(async (e) => {
+              if (await api.getCart(id)) throw e; // the cart is still there: never replace it
+              return api.createCart(...variantIds);
+            })
           : api.createCart(...variantIds),
       );
       if (!c) return;
       setIsOpen(true);
       track('AddToCart', {
-        content_ids: [...new Set(variantIds)],
+        content_ids: [...new Set(variantIds.map(numericId))],
         content_type: 'product',
-        value: Number(c.cost.totalAmount.amount),
+        value: variantIds.reduce((sum, v) => sum + Number(c.lines.nodes.find((l) => l.merchandise.id === v)?.merchandise.price.amount ?? 0), 0),
         currency: c.cost.totalAmount.currencyCode,
       });
     },

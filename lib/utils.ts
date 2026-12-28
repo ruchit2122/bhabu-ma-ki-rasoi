@@ -32,3 +32,6 @@ export function track(event: string, data?: Record<string, unknown>) {
   if (typeof window === 'undefined') return;
   (window as Window & { fbq?: (...args: unknown[]) => void }).fbq?.('track', event, data);
 }
+
+/** gid://shopify/Product/123 → 123, the id that Meta's product catalog uses. */
+export const numericId = (gid: string) => gid.split('/').pop()!;
