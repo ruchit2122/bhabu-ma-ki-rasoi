@@ -68,7 +68,7 @@ export type Cart = {
   id: string;
   checkoutUrl: string;
   totalQuantity: number;
-  cost: { subtotalAmount: Money; totalAmount: Money };
+  cost: { totalAmount: Money };
   lines: { nodes: CartLine[] };
 };
 

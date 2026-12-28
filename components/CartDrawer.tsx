@@ -184,9 +184,9 @@ export default function CartDrawer({ catalog }: { catalog: ShopCard[] }) {
           )}
         </div>
 
+        {error && <p role="alert" className="border-t border-gold px-5 py-2.5 text-sm text-red-700">{error}</p>}
         {cart && lines.length > 0 && (
           <footer className="border-t border-gold px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5">
-            {error && <p role="alert" className="mb-2 text-sm text-red-700">{error}</p>}
             <dl className="mb-3 space-y-1 text-sm *:flex *:justify-between">
               {saved > 0 && <div className="font-semibold text-rani"><dt>You save</dt><dd>{money(saved)}</dd></div>}
               <div><dt>Delivery</dt><dd className="font-semibold">Free</dd></div>

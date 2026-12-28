@@ -9,7 +9,7 @@ import Icon from '@/components/Icon';
 import { useCart } from '@/context/CartContext';
 import { createCart } from '@/lib/cart';
 import { betterPack, grams } from '@/lib/packs';
-import { formatMoney, track } from '@/lib/utils';
+import { formatMoney, numericId, track } from '@/lib/utils';
 import type { Product, ShopCard, Variant } from '@/types';
 
 // The Shipping page in Shopify promises delivery within 7 days: change both together.
@@ -82,12 +82,19 @@ export default function ProductForm({ product, partner, photo = product.gallery.
 
   useEffect(() => {
     track('ViewContent', {
-      content_ids: [product.id],
-      content_type: 'product',
+      content_ids: [numericId(product.id)],
+      content_type: 'product_group',
       value: Number(product.priceRange.minVariantPrice.amount),
       currency: product.priceRange.minVariantPrice.currencyCode,
     });
   }, [product]);
+
+  // Back from the checkout: some browsers show the page exactly as it was left, so "Buy now" must work again.
+  useEffect(() => {
+    const back = () => setBuying(false);
+    addEventListener('pageshow', back);
+    return () => removeEventListener('pageshow', back);
+  }, []);
 
   // While the buttons are off the screen, a buy bar waits at the bottom (#buy-bar in the page).
   useEffect(() => {
@@ -111,6 +118,13 @@ export default function ProductForm({ product, partner, photo = product.gallery.
     setFailed(false);
     try {
       const cart = await createCart(...pieces(variant.id)); // separate cart with only this product, main cart untouched
+      track('InitiateCheckout', {
+        content_ids: [numericId(variant.id)],
+        content_type: 'product',
+        value: Number(cart.cost.totalAmount.amount),
+        currency: cart.cost.totalAmount.currencyCode,
+        num_items: quantity,
+      });
       window.location.assign(cart.checkoutUrl);
     } catch {
       setBuying(false);
@@ -302,17 +316,17 @@ export default function ProductForm({ product, partner, photo = product.gallery.
 
       {bar &&
         createPortal(
-          <div className="border-t border-gold bg-ivory pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgb(46_5_24/0.35)]">
+          <div className="border-t border-gold bg-ivory pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 short:pb-[max(0.375rem,env(safe-area-inset-bottom))] short:pt-1.5 shadow-[0_-8px_24px_-12px_rgb(46_5_24/0.35)]">
             {error && <p className="mb-2 px-4 text-center text-sm text-red-700">{error}</p>}
             <div className="mx-auto flex max-w-7xl items-center gap-3 px-4">
-              {photo && <span className="relative size-14 shrink-0 overflow-hidden rounded-xl max-lg:hidden"><Image src={photo} alt="" fill sizes="80px" className="scale-125 object-cover object-[50%_65%]" /></span>}
+              {photo && <span className="relative size-14 shrink-0 overflow-hidden rounded-xl max-lg:hidden short:hidden"><Image src={photo} alt="" fill sizes="80px" className="scale-125 object-cover object-[50%_65%]" /></span>}
               <p className="mr-auto min-w-0 leading-tight">
-                <span className="block truncate text-sm font-semibold max-md:hidden">{product.title.split(' | ')[0]}</span>
+                <span className="block truncate text-sm font-semibold max-md:hidden short:hidden">{product.title.split(' | ')[0]}</span>
                 <span className="text-lg font-semibold text-rani">{total}</span>
                 <span className="block truncate text-xs">{variant?.title.split(' (')[0]}{quantity > 1 && ` × ${quantity}`} · Free delivery</span>
               </p>
-              {canBuy && <div className="max-md:hidden">{stepper}</div>}
-              <button onClick={addToCart} disabled={!canBuy || isLoading} className="btn shrink-0 bg-rani px-6 text-ivory transition-colors hover:bg-wine disabled:opacity-50 md:min-w-56">
+              {canBuy && <div className="max-md:hidden short:hidden">{stepper}</div>}
+              <button onClick={addToCart} disabled={!canBuy || isLoading} className="btn shrink-0 bg-rani px-6 text-ivory transition-colors hover:bg-wine disabled:opacity-50 md:min-w-56 short:py-2.5">
                 {addLabel}
               </button>
             </div>

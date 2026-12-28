@@ -1,32 +1,22 @@
 import { cache } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { shopifyFetch } from '@/lib/shopify';
 import { COLLECTION_QUERY } from '@/lib/queries';
 import { CATEGORIES, getCategories } from '@/lib/categories';
-import { Arch, ArchShape, Banner, Heading, MovingIcon } from '@/components/Brand';
+import { Arch, ArchShape, Banner, Facts, Heading } from '@/components/Brand';
 import { ShopGrid } from '@/components/ShopCard';
 import type { Collection, ShopCard } from '@/types';
 import shopWide from '@/public/brand/banners/shop.jpg';
 import shopTall from '@/public/brand/banners/shop-phone.jpg';
-import truck from '@/public/brand/icons/truck.webp';
-import fresh from '@/public/brand/icons/fresh.webp';
-import fssaiLogo from '@/public/brand/fssai.svg';
-
-// The delivery time comes from the Shipping page in Shopify: change both together.
-const FACTS = [
-  { icon: truck, moving: '/brand/icons/truck.avif', label: 'Delivered within 7 days' },
-  { icon: fssaiLogo, label: 'FSSAI certified' },
-  { icon: fresh, moving: '/brand/icons/fresh.avif', label: 'Freshly made' },
-];
 
 // ONE route for every collection. Per-collection copy/images belong in Shopify
 // (collection description, image, metafields), not in copied page files.
 type Props = {
   params: Promise<{ handle: string }>;
-  searchParams: Promise<{ after?: string }>;
+  searchParams: Promise<{ after?: string | string[] }>;
 };
 
 const getCollection = cache((handle: string, after: string | null) =>
@@ -44,9 +34,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CollectionPage({ params, searchParams }: Props) {
-  const [{ handle }, { after }] = await Promise.all([params, searchParams]);
+  const [{ handle }, query] = await Promise.all([params, searchParams]);
+  const [after] = [query.after].flat();
   const [{ collection, products: bestsellers }, categories] = await Promise.all([
-    getCollection(handle, after ?? null),
+    getCollection(handle, after || null).catch((e) => {
+      if (after) redirect(`/collections/${handle}`); // an old or broken "Next page" link
+      throw e;
+    }),
     getCategories(),
   ]);
   if (!collection) notFound();
@@ -134,14 +128,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           </div>
         )}
 
-        <ul className="mx-auto mt-8 grid max-w-2xl grid-cols-3 divide-x divide-gold text-center text-xs font-semibold leading-tight sm:text-sm">
-          {FACTS.map((f) => (
-            <li key={f.label} className="flex flex-col items-center gap-2 px-2">
-              <MovingIcon icon={f.icon} moving={f.moving} sizes="64px" className="h-14 w-16 object-contain" />
-              <span className="text-balance">{f.label}</span>
-            </li>
-          ))}
-        </ul>
+        {/* The delivery time comes from the Shipping page in Shopify: change both together. */}
+        <Facts delivery="Delivered within 7 days" className="mx-auto mt-8 max-w-2xl sm:text-sm" />
       </section>
 
       {more.length > 0 && (

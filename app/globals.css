@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone turned sideways */
+@custom-variant short (@media (max-height: 500px));
+
 /* Theme: Banarasi silk. Wine and rani pink are the opposite of pistachio green, so the food stands out. */
 @theme {
   --color-wine: #560a2c;

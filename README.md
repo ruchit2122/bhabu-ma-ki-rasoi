@@ -138,7 +138,6 @@ npm run dev                     # open http://localhost:3000
 | `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` | ✅ | Same page → Private token (**keep secret**) |
 | `NEXT_PUBLIC_SITE_URL` | ✅ | `http://localhost:3000` locally, your real domain when live |
 | `NEXT_PUBLIC_LOCALE` | ✅ | `en-IN` (already set) |
-| `SHOPIFY_ACCOUNT_URL` | Optional | Shopify → Settings → Customer accounts |
 | `SHOPIFY_WEBHOOK_SECRET` | After deploy | Shopify → Settings → Notifications → Webhooks |
 | `PABBLY_WEBHOOK_URL` | For bulk orders in a Google Sheet | Pabbly Connect → your workflow → trigger "Webhook by Pabbly" |
 | `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` | For logos from the bulk order form | Vercel → Storage → create a **public** Blob store and connect it. Vercel sets it for you |

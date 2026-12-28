@@ -40,9 +40,9 @@ function Dots({ open = false }: { open?: boolean }) {
 const BAR = 'mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2.5';
 const MENU_BUTTON = '-ml-2 flex h-10 items-center gap-2.5 px-2 text-sm font-semibold';
 
-type Props = { menu: MenuItem[]; categories: { handle: string; title: string }[]; showAccount: boolean };
+type Props = { menu: MenuItem[]; categories: { handle: string; title: string }[] };
 
-export default function Navbar({ menu, categories, showAccount }: Props) {
+export default function Navbar({ menu, categories }: Props) {
   const { cart, open } = useCart();
   const count = cart?.totalQuantity ?? 0;
   const panel = useRef<HTMLDialogElement>(null);
@@ -59,19 +59,18 @@ export default function Navbar({ menu, categories, showAccount }: Props) {
     { title: 'Our story', url: '/pages/about-us' },
     { title: 'Search', url: '/search' },
     { title: 'Contact us', url: '/pages/contact' },
-    ...(showAccount ? [{ title: 'Account', url: '/account' }] : []),
   ].filter((l, i, all) => all.findIndex((x) => x.url === l.url) === i && !categories.some((c) => l.url === `/collections/${c.handle}`));
 
   return (
     <header className="sticky top-0 z-30 border-b border-gold/30 bg-wine-deep text-ivory">
       <div className={BAR}>
         <div>
-          <button type="button" onClick={openMenu} aria-haspopup="dialog" className={`${MENU_BUTTON} md:hidden`}>
+          <button type="button" onClick={openMenu} aria-haspopup="dialog" className={`${MENU_BUTTON} lg:hidden`}>
             <Dots />
             Menu
           </button>
 
-          <nav className="hidden gap-5 whitespace-nowrap text-sm font-medium md:flex lg:gap-7">
+          <nav className="hidden gap-5 whitespace-nowrap text-sm font-medium lg:flex xl:gap-7">
             {menu.map((item) => (
               <div key={item.title} className="group relative">
                 <Link href={item.url} className="transition-colors hover:text-gold">{item.title}</Link>
@@ -84,7 +83,7 @@ export default function Navbar({ menu, categories, showAccount }: Props) {
                 )}
               </div>
             ))}
-            <Link href="/bulk-orders" className="transition-colors hover:text-gold max-lg:hidden">Bulk Orders</Link>
+            <Link href="/bulk-orders" className="transition-colors hover:text-gold">Bulk Orders</Link>
           </nav>
         </div>
 
@@ -96,7 +95,6 @@ export default function Navbar({ menu, categories, showAccount }: Props) {
           <Link href="/search" aria-label="Search" className="hidden size-10 items-center justify-center transition-colors hover:text-gold sm:flex">
             <Icon name="search" />
           </Link>
-          {showAccount && <Link href="/account" className="hidden px-2 transition-colors hover:text-gold sm:inline">Account</Link>}
           <SoundButton />
           <button type="button" onClick={open} aria-label={`Open cart, ${count} items`} className="relative flex size-10 items-center justify-center transition-colors hover:text-gold">
             <Icon name="bag" className="size-5.5" />
